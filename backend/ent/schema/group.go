@@ -202,6 +202,15 @@ func (Group) Fields() []ent.Field {
 		field.Bool("long_context_pricing_enabled").
 			Default(true).
 			Comment("是否按上下文长度应用模型阶梯价格；默认开启以保持官方/渠道长上下文价"),
+		field.Int("long_context_threshold_tokens").
+			Default(0).
+			Range(0, 1_000_000_000).
+			Comment("自定义长上下文阈值（不含该值）；0 沿用模型/渠道规则"),
+		field.Float("long_context_rate_multiplier").
+			Default(1).
+			Min(1).
+			Max(1000).
+			Comment("超过自定义阈值后，普通整单 Token 费用的倍率"),
 		field.JSON("model_pricing", json.RawMessage{}).
 			Optional().
 			SchemaType(map[string]string{dialect.Postgres: "jsonb"}).

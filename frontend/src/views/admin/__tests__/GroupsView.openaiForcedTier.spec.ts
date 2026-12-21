@@ -324,4 +324,48 @@ describe("GroupsView OpenAI forced service tier", () => {
 
     wrapper.unmount();
   });
+
+  it("loads and updates the selected group's custom long-context threshold and multiplier", async () => {
+    const wrapper = await openEditDialog({
+      ...sourceGroup,
+      long_context_threshold_tokens: 256000,
+      long_context_rate_multiplier: 2,
+    });
+    const threshold = wrapper.get<HTMLInputElement>('[data-testid="long-context-threshold"]');
+    const multiplier = wrapper.get<HTMLInputElement>('[data-testid="long-context-multiplier"]');
+    expect(threshold.element.value).toBe("256000");
+    expect(multiplier.element.value).toBe("2");
+    await threshold.setValue("358000");
+    await multiplier.setValue("2.5");
+    expect(await submit(wrapper)).toMatchObject({
+      long_context_pricing_enabled: true,
+      long_context_threshold_tokens: 358000,
+      long_context_rate_multiplier: 2.5,
+    });
+    wrapper.unmount();
+  });
+
+  it("clears a custom threshold without turning off the legacy long-context rules", async () => {
+    const wrapper = await openEditDialog({
+      ...sourceGroup,
+      long_context_threshold_tokens: 358000,
+      long_context_rate_multiplier: 2.5,
+    });
+    await wrapper.get('[data-testid="long-context-threshold"]').setValue("");
+    expect(await submit(wrapper)).toMatchObject({
+      long_context_pricing_enabled: true,
+      long_context_threshold_tokens: 0,
+    });
+    wrapper.unmount();
+  });
+
+  it("rejects an invalid multiplier before submitting", async () => {
+    const wrapper = await openEditDialog(sourceGroup);
+    await wrapper.get('[data-testid="long-context-threshold"]').setValue("256000");
+    await wrapper.get('[data-testid="long-context-multiplier"]').setValue("0.5");
+    await wrapper.get("#edit-group-form").trigger("submit");
+    await flushPromises();
+    expect(updateGroup).not.toHaveBeenCalled();
+    wrapper.unmount();
+  });
 });

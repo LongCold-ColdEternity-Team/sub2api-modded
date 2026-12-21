@@ -608,6 +608,34 @@ func (_c *GroupCreate) SetNillableLongContextPricingEnabled(v *bool) *GroupCreat
 	return _c
 }
 
+// SetLongContextThresholdTokens sets the "long_context_threshold_tokens" field.
+func (_c *GroupCreate) SetLongContextThresholdTokens(v int) *GroupCreate {
+	_c.mutation.SetLongContextThresholdTokens(v)
+	return _c
+}
+
+// SetNillableLongContextThresholdTokens sets the "long_context_threshold_tokens" field if the given value is not nil.
+func (_c *GroupCreate) SetNillableLongContextThresholdTokens(v *int) *GroupCreate {
+	if v != nil {
+		_c.SetLongContextThresholdTokens(*v)
+	}
+	return _c
+}
+
+// SetLongContextRateMultiplier sets the "long_context_rate_multiplier" field.
+func (_c *GroupCreate) SetLongContextRateMultiplier(v float64) *GroupCreate {
+	_c.mutation.SetLongContextRateMultiplier(v)
+	return _c
+}
+
+// SetNillableLongContextRateMultiplier sets the "long_context_rate_multiplier" field if the given value is not nil.
+func (_c *GroupCreate) SetNillableLongContextRateMultiplier(v *float64) *GroupCreate {
+	if v != nil {
+		_c.SetLongContextRateMultiplier(*v)
+	}
+	return _c
+}
+
 // SetModelPricing sets the "model_pricing" field.
 func (_c *GroupCreate) SetModelPricing(v jsontext.Value) *GroupCreate {
 	_c.mutation.SetModelPricing(v)
@@ -1179,6 +1207,14 @@ func (_c *GroupCreate) defaults() error {
 		v := group.DefaultLongContextPricingEnabled
 		_c.mutation.SetLongContextPricingEnabled(v)
 	}
+	if _, ok := _c.mutation.LongContextThresholdTokens(); !ok {
+		v := group.DefaultLongContextThresholdTokens
+		_c.mutation.SetLongContextThresholdTokens(v)
+	}
+	if _, ok := _c.mutation.LongContextRateMultiplier(); !ok {
+		v := group.DefaultLongContextRateMultiplier
+		_c.mutation.SetLongContextRateMultiplier(v)
+	}
 	if _, ok := _c.mutation.ClaudeCodeOnly(); !ok {
 		v := group.DefaultClaudeCodeOnly
 		_c.mutation.SetClaudeCodeOnly(v)
@@ -1402,6 +1438,22 @@ func (_c *GroupCreate) check() error {
 	}
 	if _, ok := _c.mutation.LongContextPricingEnabled(); !ok {
 		return &ValidationError{Name: "long_context_pricing_enabled", err: errors.New(`ent: missing required field "Group.long_context_pricing_enabled"`)}
+	}
+	if _, ok := _c.mutation.LongContextThresholdTokens(); !ok {
+		return &ValidationError{Name: "long_context_threshold_tokens", err: errors.New(`ent: missing required field "Group.long_context_threshold_tokens"`)}
+	}
+	if v, ok := _c.mutation.LongContextThresholdTokens(); ok {
+		if err := group.LongContextThresholdTokensValidator(v); err != nil {
+			return &ValidationError{Name: "long_context_threshold_tokens", err: fmt.Errorf(`ent: validator failed for field "Group.long_context_threshold_tokens": %w`, err)}
+		}
+	}
+	if _, ok := _c.mutation.LongContextRateMultiplier(); !ok {
+		return &ValidationError{Name: "long_context_rate_multiplier", err: errors.New(`ent: missing required field "Group.long_context_rate_multiplier"`)}
+	}
+	if v, ok := _c.mutation.LongContextRateMultiplier(); ok {
+		if err := group.LongContextRateMultiplierValidator(v); err != nil {
+			return &ValidationError{Name: "long_context_rate_multiplier", err: fmt.Errorf(`ent: validator failed for field "Group.long_context_rate_multiplier": %w`, err)}
+		}
 	}
 	if _, ok := _c.mutation.ClaudeCodeOnly(); !ok {
 		return &ValidationError{Name: "claude_code_only", err: errors.New(`ent: missing required field "Group.claude_code_only"`)}
@@ -1685,6 +1737,14 @@ func (_c *GroupCreate) createSpec() (*Group, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.LongContextPricingEnabled(); ok {
 		_spec.SetField(group.FieldLongContextPricingEnabled, field.TypeBool, value)
 		_node.LongContextPricingEnabled = value
+	}
+	if value, ok := _c.mutation.LongContextThresholdTokens(); ok {
+		_spec.SetField(group.FieldLongContextThresholdTokens, field.TypeInt, value)
+		_node.LongContextThresholdTokens = value
+	}
+	if value, ok := _c.mutation.LongContextRateMultiplier(); ok {
+		_spec.SetField(group.FieldLongContextRateMultiplier, field.TypeFloat64, value)
+		_node.LongContextRateMultiplier = value
 	}
 	if value, ok := _c.mutation.ModelPricing(); ok {
 		_spec.SetField(group.FieldModelPricing, field.TypeJSON, value)
@@ -2679,6 +2739,42 @@ func (u *GroupUpsert) SetLongContextPricingEnabled(v bool) *GroupUpsert {
 // UpdateLongContextPricingEnabled sets the "long_context_pricing_enabled" field to the value that was provided on create.
 func (u *GroupUpsert) UpdateLongContextPricingEnabled() *GroupUpsert {
 	u.SetExcluded(group.FieldLongContextPricingEnabled)
+	return u
+}
+
+// SetLongContextThresholdTokens sets the "long_context_threshold_tokens" field.
+func (u *GroupUpsert) SetLongContextThresholdTokens(v int) *GroupUpsert {
+	u.Set(group.FieldLongContextThresholdTokens, v)
+	return u
+}
+
+// UpdateLongContextThresholdTokens sets the "long_context_threshold_tokens" field to the value that was provided on create.
+func (u *GroupUpsert) UpdateLongContextThresholdTokens() *GroupUpsert {
+	u.SetExcluded(group.FieldLongContextThresholdTokens)
+	return u
+}
+
+// AddLongContextThresholdTokens adds v to the "long_context_threshold_tokens" field.
+func (u *GroupUpsert) AddLongContextThresholdTokens(v int) *GroupUpsert {
+	u.Add(group.FieldLongContextThresholdTokens, v)
+	return u
+}
+
+// SetLongContextRateMultiplier sets the "long_context_rate_multiplier" field.
+func (u *GroupUpsert) SetLongContextRateMultiplier(v float64) *GroupUpsert {
+	u.Set(group.FieldLongContextRateMultiplier, v)
+	return u
+}
+
+// UpdateLongContextRateMultiplier sets the "long_context_rate_multiplier" field to the value that was provided on create.
+func (u *GroupUpsert) UpdateLongContextRateMultiplier() *GroupUpsert {
+	u.SetExcluded(group.FieldLongContextRateMultiplier)
+	return u
+}
+
+// AddLongContextRateMultiplier adds v to the "long_context_rate_multiplier" field.
+func (u *GroupUpsert) AddLongContextRateMultiplier(v float64) *GroupUpsert {
+	u.Add(group.FieldLongContextRateMultiplier, v)
 	return u
 }
 
@@ -3965,6 +4061,48 @@ func (u *GroupUpsertOne) SetLongContextPricingEnabled(v bool) *GroupUpsertOne {
 func (u *GroupUpsertOne) UpdateLongContextPricingEnabled() *GroupUpsertOne {
 	return u.Update(func(s *GroupUpsert) {
 		s.UpdateLongContextPricingEnabled()
+	})
+}
+
+// SetLongContextThresholdTokens sets the "long_context_threshold_tokens" field.
+func (u *GroupUpsertOne) SetLongContextThresholdTokens(v int) *GroupUpsertOne {
+	return u.Update(func(s *GroupUpsert) {
+		s.SetLongContextThresholdTokens(v)
+	})
+}
+
+// AddLongContextThresholdTokens adds v to the "long_context_threshold_tokens" field.
+func (u *GroupUpsertOne) AddLongContextThresholdTokens(v int) *GroupUpsertOne {
+	return u.Update(func(s *GroupUpsert) {
+		s.AddLongContextThresholdTokens(v)
+	})
+}
+
+// UpdateLongContextThresholdTokens sets the "long_context_threshold_tokens" field to the value that was provided on create.
+func (u *GroupUpsertOne) UpdateLongContextThresholdTokens() *GroupUpsertOne {
+	return u.Update(func(s *GroupUpsert) {
+		s.UpdateLongContextThresholdTokens()
+	})
+}
+
+// SetLongContextRateMultiplier sets the "long_context_rate_multiplier" field.
+func (u *GroupUpsertOne) SetLongContextRateMultiplier(v float64) *GroupUpsertOne {
+	return u.Update(func(s *GroupUpsert) {
+		s.SetLongContextRateMultiplier(v)
+	})
+}
+
+// AddLongContextRateMultiplier adds v to the "long_context_rate_multiplier" field.
+func (u *GroupUpsertOne) AddLongContextRateMultiplier(v float64) *GroupUpsertOne {
+	return u.Update(func(s *GroupUpsert) {
+		s.AddLongContextRateMultiplier(v)
+	})
+}
+
+// UpdateLongContextRateMultiplier sets the "long_context_rate_multiplier" field to the value that was provided on create.
+func (u *GroupUpsertOne) UpdateLongContextRateMultiplier() *GroupUpsertOne {
+	return u.Update(func(s *GroupUpsert) {
+		s.UpdateLongContextRateMultiplier()
 	})
 }
 
@@ -5481,6 +5619,48 @@ func (u *GroupUpsertBulk) SetLongContextPricingEnabled(v bool) *GroupUpsertBulk 
 func (u *GroupUpsertBulk) UpdateLongContextPricingEnabled() *GroupUpsertBulk {
 	return u.Update(func(s *GroupUpsert) {
 		s.UpdateLongContextPricingEnabled()
+	})
+}
+
+// SetLongContextThresholdTokens sets the "long_context_threshold_tokens" field.
+func (u *GroupUpsertBulk) SetLongContextThresholdTokens(v int) *GroupUpsertBulk {
+	return u.Update(func(s *GroupUpsert) {
+		s.SetLongContextThresholdTokens(v)
+	})
+}
+
+// AddLongContextThresholdTokens adds v to the "long_context_threshold_tokens" field.
+func (u *GroupUpsertBulk) AddLongContextThresholdTokens(v int) *GroupUpsertBulk {
+	return u.Update(func(s *GroupUpsert) {
+		s.AddLongContextThresholdTokens(v)
+	})
+}
+
+// UpdateLongContextThresholdTokens sets the "long_context_threshold_tokens" field to the value that was provided on create.
+func (u *GroupUpsertBulk) UpdateLongContextThresholdTokens() *GroupUpsertBulk {
+	return u.Update(func(s *GroupUpsert) {
+		s.UpdateLongContextThresholdTokens()
+	})
+}
+
+// SetLongContextRateMultiplier sets the "long_context_rate_multiplier" field.
+func (u *GroupUpsertBulk) SetLongContextRateMultiplier(v float64) *GroupUpsertBulk {
+	return u.Update(func(s *GroupUpsert) {
+		s.SetLongContextRateMultiplier(v)
+	})
+}
+
+// AddLongContextRateMultiplier adds v to the "long_context_rate_multiplier" field.
+func (u *GroupUpsertBulk) AddLongContextRateMultiplier(v float64) *GroupUpsertBulk {
+	return u.Update(func(s *GroupUpsert) {
+		s.AddLongContextRateMultiplier(v)
+	})
+}
+
+// UpdateLongContextRateMultiplier sets the "long_context_rate_multiplier" field to the value that was provided on create.
+func (u *GroupUpsertBulk) UpdateLongContextRateMultiplier() *GroupUpsertBulk {
+	return u.Update(func(s *GroupUpsert) {
+		s.UpdateLongContextRateMultiplier()
 	})
 }
 

@@ -365,6 +365,8 @@ func TestAPIContracts(t *testing.T) {
 						"weekly_limit_usd": null,
 						"monthly_limit_usd": null,
 						"long_context_pricing_enabled": false,
+						"long_context_threshold_tokens": 0,
+						"long_context_rate_multiplier": 0,
 						"image_price_1k": null,
 						"image_price_2k": null,
 						"image_price_4k": null,

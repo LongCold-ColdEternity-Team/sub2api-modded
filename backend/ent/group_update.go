@@ -849,6 +849,48 @@ func (_u *GroupUpdate) SetNillableLongContextPricingEnabled(v *bool) *GroupUpdat
 	return _u
 }
 
+// SetLongContextThresholdTokens sets the "long_context_threshold_tokens" field.
+func (_u *GroupUpdate) SetLongContextThresholdTokens(v int) *GroupUpdate {
+	_u.mutation.ResetLongContextThresholdTokens()
+	_u.mutation.SetLongContextThresholdTokens(v)
+	return _u
+}
+
+// SetNillableLongContextThresholdTokens sets the "long_context_threshold_tokens" field if the given value is not nil.
+func (_u *GroupUpdate) SetNillableLongContextThresholdTokens(v *int) *GroupUpdate {
+	if v != nil {
+		_u.SetLongContextThresholdTokens(*v)
+	}
+	return _u
+}
+
+// AddLongContextThresholdTokens adds value to the "long_context_threshold_tokens" field.
+func (_u *GroupUpdate) AddLongContextThresholdTokens(v int) *GroupUpdate {
+	_u.mutation.AddLongContextThresholdTokens(v)
+	return _u
+}
+
+// SetLongContextRateMultiplier sets the "long_context_rate_multiplier" field.
+func (_u *GroupUpdate) SetLongContextRateMultiplier(v float64) *GroupUpdate {
+	_u.mutation.ResetLongContextRateMultiplier()
+	_u.mutation.SetLongContextRateMultiplier(v)
+	return _u
+}
+
+// SetNillableLongContextRateMultiplier sets the "long_context_rate_multiplier" field if the given value is not nil.
+func (_u *GroupUpdate) SetNillableLongContextRateMultiplier(v *float64) *GroupUpdate {
+	if v != nil {
+		_u.SetLongContextRateMultiplier(*v)
+	}
+	return _u
+}
+
+// AddLongContextRateMultiplier adds value to the "long_context_rate_multiplier" field.
+func (_u *GroupUpdate) AddLongContextRateMultiplier(v float64) *GroupUpdate {
+	_u.mutation.AddLongContextRateMultiplier(v)
+	return _u
+}
+
 // SetModelPricing sets the "model_pricing" field.
 func (_u *GroupUpdate) SetModelPricing(v jsontext.Value) *GroupUpdate {
 	_u.mutation.SetModelPricing(v)
@@ -1594,6 +1636,16 @@ func (_u *GroupUpdate) check() error {
 			return &ValidationError{Name: "audio_stt_price_per_hour", err: fmt.Errorf(`ent: validator failed for field "Group.audio_stt_price_per_hour": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.LongContextThresholdTokens(); ok {
+		if err := group.LongContextThresholdTokensValidator(v); err != nil {
+			return &ValidationError{Name: "long_context_threshold_tokens", err: fmt.Errorf(`ent: validator failed for field "Group.long_context_threshold_tokens": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.LongContextRateMultiplier(); ok {
+		if err := group.LongContextRateMultiplierValidator(v); err != nil {
+			return &ValidationError{Name: "long_context_rate_multiplier", err: fmt.Errorf(`ent: validator failed for field "Group.long_context_rate_multiplier": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.DefaultMappedModel(); ok {
 		if err := group.DefaultMappedModelValidator(v); err != nil {
 			return &ValidationError{Name: "default_mapped_model", err: fmt.Errorf(`ent: validator failed for field "Group.default_mapped_model": %w`, err)}
@@ -1869,6 +1921,18 @@ func (_u *GroupUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.LongContextPricingEnabled(); ok {
 		_spec.SetField(group.FieldLongContextPricingEnabled, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.LongContextThresholdTokens(); ok {
+		_spec.SetField(group.FieldLongContextThresholdTokens, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedLongContextThresholdTokens(); ok {
+		_spec.AddField(group.FieldLongContextThresholdTokens, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.LongContextRateMultiplier(); ok {
+		_spec.SetField(group.FieldLongContextRateMultiplier, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.AddedLongContextRateMultiplier(); ok {
+		_spec.AddField(group.FieldLongContextRateMultiplier, field.TypeFloat64, value)
 	}
 	if value, ok := _u.mutation.ModelPricing(); ok {
 		_spec.SetField(group.FieldModelPricing, field.TypeJSON, value)
@@ -3122,6 +3186,48 @@ func (_u *GroupUpdateOne) SetNillableLongContextPricingEnabled(v *bool) *GroupUp
 	return _u
 }
 
+// SetLongContextThresholdTokens sets the "long_context_threshold_tokens" field.
+func (_u *GroupUpdateOne) SetLongContextThresholdTokens(v int) *GroupUpdateOne {
+	_u.mutation.ResetLongContextThresholdTokens()
+	_u.mutation.SetLongContextThresholdTokens(v)
+	return _u
+}
+
+// SetNillableLongContextThresholdTokens sets the "long_context_threshold_tokens" field if the given value is not nil.
+func (_u *GroupUpdateOne) SetNillableLongContextThresholdTokens(v *int) *GroupUpdateOne {
+	if v != nil {
+		_u.SetLongContextThresholdTokens(*v)
+	}
+	return _u
+}
+
+// AddLongContextThresholdTokens adds value to the "long_context_threshold_tokens" field.
+func (_u *GroupUpdateOne) AddLongContextThresholdTokens(v int) *GroupUpdateOne {
+	_u.mutation.AddLongContextThresholdTokens(v)
+	return _u
+}
+
+// SetLongContextRateMultiplier sets the "long_context_rate_multiplier" field.
+func (_u *GroupUpdateOne) SetLongContextRateMultiplier(v float64) *GroupUpdateOne {
+	_u.mutation.ResetLongContextRateMultiplier()
+	_u.mutation.SetLongContextRateMultiplier(v)
+	return _u
+}
+
+// SetNillableLongContextRateMultiplier sets the "long_context_rate_multiplier" field if the given value is not nil.
+func (_u *GroupUpdateOne) SetNillableLongContextRateMultiplier(v *float64) *GroupUpdateOne {
+	if v != nil {
+		_u.SetLongContextRateMultiplier(*v)
+	}
+	return _u
+}
+
+// AddLongContextRateMultiplier adds value to the "long_context_rate_multiplier" field.
+func (_u *GroupUpdateOne) AddLongContextRateMultiplier(v float64) *GroupUpdateOne {
+	_u.mutation.AddLongContextRateMultiplier(v)
+	return _u
+}
+
 // SetModelPricing sets the "model_pricing" field.
 func (_u *GroupUpdateOne) SetModelPricing(v jsontext.Value) *GroupUpdateOne {
 	_u.mutation.SetModelPricing(v)
@@ -3880,6 +3986,16 @@ func (_u *GroupUpdateOne) check() error {
 			return &ValidationError{Name: "audio_stt_price_per_hour", err: fmt.Errorf(`ent: validator failed for field "Group.audio_stt_price_per_hour": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.LongContextThresholdTokens(); ok {
+		if err := group.LongContextThresholdTokensValidator(v); err != nil {
+			return &ValidationError{Name: "long_context_threshold_tokens", err: fmt.Errorf(`ent: validator failed for field "Group.long_context_threshold_tokens": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.LongContextRateMultiplier(); ok {
+		if err := group.LongContextRateMultiplierValidator(v); err != nil {
+			return &ValidationError{Name: "long_context_rate_multiplier", err: fmt.Errorf(`ent: validator failed for field "Group.long_context_rate_multiplier": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.DefaultMappedModel(); ok {
 		if err := group.DefaultMappedModelValidator(v); err != nil {
 			return &ValidationError{Name: "default_mapped_model", err: fmt.Errorf(`ent: validator failed for field "Group.default_mapped_model": %w`, err)}
@@ -4172,6 +4288,18 @@ func (_u *GroupUpdateOne) sqlSave(ctx context.Context) (_node *Group, err error)
 	}
 	if value, ok := _u.mutation.LongContextPricingEnabled(); ok {
 		_spec.SetField(group.FieldLongContextPricingEnabled, field.TypeBool, value)
+	}
+	if value, ok := _u.mutation.LongContextThresholdTokens(); ok {
+		_spec.SetField(group.FieldLongContextThresholdTokens, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedLongContextThresholdTokens(); ok {
+		_spec.AddField(group.FieldLongContextThresholdTokens, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.LongContextRateMultiplier(); ok {
+		_spec.SetField(group.FieldLongContextRateMultiplier, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.AddedLongContextRateMultiplier(); ok {
+		_spec.AddField(group.FieldLongContextRateMultiplier, field.TypeFloat64, value)
 	}
 	if value, ok := _u.mutation.ModelPricing(); ok {
 		_spec.SetField(group.FieldModelPricing, field.TypeJSON, value)

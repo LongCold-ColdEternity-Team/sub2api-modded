@@ -1057,11 +1057,13 @@ func (s *OpenAIGatewayService) calculateOpenAIRecordUsageTokenCost(
 		PricingAt: pricingAt, ServiceTier: serviceTier, LongContextBillingEnabled: longContextBillingGate,
 		DisableModelLongContextPricing: modelLongContextExempt,
 	}
-	if s.resolver != nil && apiKey.Group != nil {
+	if apiKey.Group != nil {
 		input.GroupID = &apiKey.Group.ID
 		input.Group = apiKey.Group
-		input.ReasoningEffort = reasoningEffort
-		input.Resolver = s.resolver
+		if s.resolver != nil {
+			input.ReasoningEffort = reasoningEffort
+			input.Resolver = s.resolver
+		}
 	}
 	return s.billingService.CalculateCostUnified(input)
 }

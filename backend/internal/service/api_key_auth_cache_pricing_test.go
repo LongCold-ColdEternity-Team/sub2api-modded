@@ -17,7 +17,9 @@ func TestAPIKeyAuthSnapshotGroupPricingRoundtrip(t *testing.T) {
 		User: &User{ID: 40, Status: StatusActive},
 		Group: &Group{
 			ID: groupID, Name: "pricing-roundtrip", Platform: PlatformAnthropic, Status: StatusActive,
-			LongContextPricingEnabled: true,
+			LongContextPricingEnabled:  true,
+			LongContextThresholdTokens: 358000,
+			LongContextRateMultiplier:  2.5,
 			ModelPricing: []ChannelModelPricing{{
 				Models: []string{"claude-sonnet-*"}, BillingMode: BillingModeToken,
 				InputPrice: &inputPrice, OutputPrice: &outputPrice,
@@ -36,6 +38,8 @@ func TestAPIKeyAuthSnapshotGroupPricingRoundtrip(t *testing.T) {
 	require.True(t, used)
 	require.NotNil(t, materialized.Group)
 	require.True(t, materialized.Group.LongContextPricingEnabled)
+	require.Equal(t, 358000, materialized.Group.LongContextThresholdTokens)
+	require.Equal(t, 2.5, materialized.Group.LongContextRateMultiplier)
 	require.Equal(t, apiKey.Group.ModelPricing, materialized.Group.ModelPricing)
 
 	billing := &BillingService{fallbackPrices: map[string]*ModelPricing{

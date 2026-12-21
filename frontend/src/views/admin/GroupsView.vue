@@ -1458,6 +1458,11 @@
             <input v-model="createForm.long_context_pricing_enabled" type="checkbox" class="mt-0.5" />
             <span><span class="block text-sm text-gray-700 dark:text-gray-300">{{ t("admin.groups.modelPricing.longContext") }}</span><span class="block text-xs text-gray-500">{{ t("admin.groups.modelPricing.longContextHint") }}</span></span>
           </label>
+          <GroupLongContextPricingFields
+            v-if="createForm.long_context_pricing_enabled"
+            v-model:threshold="createForm.long_context_threshold_tokens"
+            v-model:multiplier="createForm.long_context_rate_multiplier"
+          />
           <div class="mt-3 space-y-2">
             <PricingEntryCard v-for="(entry, index) in createForm.model_pricing" :key="index" :entry="entry" :platform="createForm.platform" hide-token-intervals @update="createForm.model_pricing[index] = $event" @remove="createForm.model_pricing.splice(index, 1)" />
           </div>
@@ -3075,6 +3080,11 @@
             <input v-model="editForm.long_context_pricing_enabled" type="checkbox" class="mt-0.5" />
             <span><span class="block text-sm text-gray-700 dark:text-gray-300">{{ t("admin.groups.modelPricing.longContext") }}</span><span class="block text-xs text-gray-500">{{ t("admin.groups.modelPricing.longContextHint") }}</span></span>
           </label>
+          <GroupLongContextPricingFields
+            v-if="editForm.long_context_pricing_enabled"
+            v-model:threshold="editForm.long_context_threshold_tokens"
+            v-model:multiplier="editForm.long_context_rate_multiplier"
+          />
           <div class="mt-3 space-y-2">
             <PricingEntryCard v-for="(entry, index) in editForm.model_pricing" :key="index" :entry="entry" :platform="editForm.platform" hide-token-intervals @update="editForm.model_pricing[index] = $event" @remove="editForm.model_pricing.splice(index, 1)" />
           </div>
@@ -4250,6 +4260,7 @@ import Select from "@/components/common/Select.vue";
 import PlatformIcon from "@/components/common/PlatformIcon.vue";
 import { platformLabel } from "@/utils/platformColors";
 import Icon from "@/components/icons/Icon.vue";
+import GroupLongContextPricingFields from "@/components/admin/group/GroupLongContextPricingFields.vue";
 import GroupI18nField from "@/components/admin/group/GroupI18nField.vue";
 import GroupRateMultipliersModal from "@/components/admin/group/GroupRateMultipliersModal.vue";
 import GroupRPMOverridesModal from "@/components/admin/group/GroupRPMOverridesModal.vue";
@@ -4907,6 +4918,8 @@ const createForm = reactive({
   weekly_limit_usd: null as number | null,
   monthly_limit_usd: null as number | null,
   long_context_pricing_enabled: true,
+  long_context_threshold_tokens: 0 as number | string,
+  long_context_rate_multiplier: 1 as number | string,
   force_openai_fast: false,
   force_openai_ultrafast: false,
   free_openai_fast: false,
@@ -5276,6 +5289,8 @@ const editForm = reactive({
   weekly_limit_usd: null as number | null,
   monthly_limit_usd: null as number | null,
   long_context_pricing_enabled: true,
+  long_context_threshold_tokens: 0 as number | string,
+  long_context_rate_multiplier: 1 as number | string,
   force_openai_fast: false,
   force_openai_ultrafast: false,
   free_openai_fast: false,
@@ -5778,6 +5793,8 @@ const closeCreateModal = () => {
   createForm.video_price_1080p = null;
   createForm.video_model_prices = createVideoModelPricesForm();
   createForm.long_context_pricing_enabled = true;
+  createForm.long_context_threshold_tokens = 0;
+  createForm.long_context_rate_multiplier = 1;
   createForm.force_openai_fast = false;
   createForm.force_openai_ultrafast = false;
   createForm.free_openai_fast = false;
@@ -5855,6 +5872,22 @@ const validateProfitControlForm = (form: ProfitControlFormState): boolean => {
   return true;
 };
 
+const readLongContextOverride = (form: {
+  long_context_threshold_tokens: string | number;
+  long_context_rate_multiplier: string | number;
+}) => {
+  const threshold = Number(form.long_context_threshold_tokens);
+  const multiplier = form.long_context_rate_multiplier === ""
+    ? 1
+    : Number(form.long_context_rate_multiplier);
+  if (!Number.isInteger(threshold) || threshold < 0 || threshold > 1_000_000_000 ||
+      !Number.isFinite(multiplier) || multiplier < 1 || multiplier > 1000) {
+    appStore.showError(t("admin.groups.modelPricing.longContextInvalid"));
+    return null;
+  }
+  return { long_context_threshold_tokens: threshold, long_context_rate_multiplier: multiplier };
+};
+
 const validateGroupReasoningMultipliers = (pricing: PricingFormEntry[]): boolean => {
   for (const entry of pricing) {
     const error = validateReasoningEffortMultipliers(entry.reasoning_effort_multipliers, t);
@@ -5882,6 +5915,8 @@ const handleCreateGroup = async () => {
     return;
   }
   if (!validateGroupReasoningMultipliers(createForm.model_pricing)) return;
+  const longContextOverride = readLongContextOverride(createForm);
+  if (!longContextOverride) return;
   // 模型白名单：开启且没有任何条目时阻止提交，与后端 400 对齐。
   if (
     createModelAllowlistState.enabled &&
@@ -5902,6 +5937,7 @@ const handleCreateGroup = async () => {
     // 构建请求数据，包含模型路由配置
     const requestData = {
       ...createGroupForm,
+      ...longContextOverride,
       force_openai_fast: normalizeGroupOpenAIFast(
         createForm.platform,
         createForm.force_openai_fast,
@@ -6059,6 +6095,8 @@ const handleEdit = async (group: AdminGroup) => {
   editForm.monthly_limit_usd = group.monthly_limit_usd;
   editForm.long_context_pricing_enabled =
     group.long_context_pricing_enabled ?? true;
+  editForm.long_context_threshold_tokens = group.long_context_threshold_tokens ?? 0;
+  editForm.long_context_rate_multiplier = group.long_context_rate_multiplier ?? 1;
   editForm.force_openai_fast = group.force_openai_fast ?? false;
   editForm.force_openai_ultrafast = group.force_openai_ultrafast ?? false;
   editForm.free_openai_fast = group.free_openai_fast ?? false;
@@ -6197,6 +6235,8 @@ const closeEditModal = () => {
   editForm.video_price_1080p = null;
   editForm.video_model_prices = createVideoModelPricesForm();
   editForm.long_context_pricing_enabled = true;
+  editForm.long_context_threshold_tokens = 0;
+  editForm.long_context_rate_multiplier = 1;
   editForm.force_openai_fast = false;
   editForm.force_openai_ultrafast = false;
   editForm.free_openai_fast = false;
@@ -6231,6 +6271,8 @@ const handleUpdateGroup = async () => {
     return;
   }
   if (!validateGroupReasoningMultipliers(editForm.model_pricing)) return;
+  const longContextOverride = readLongContextOverride(editForm);
+  if (!longContextOverride) return;
   // 模型白名单：开启且没有任何条目时阻止提交，与后端 400 对齐。
   if (
     editModelAllowlistState.enabled &&
@@ -6255,6 +6297,7 @@ const handleUpdateGroup = async () => {
     // 转换 fallback_group_id: null -> 0 (后端使用 0 表示清除)
     const payload = {
       ...editForm,
+      ...longContextOverride,
       force_openai_fast: normalizeGroupOpenAIFast(
         editForm.platform,
         editForm.force_openai_fast,

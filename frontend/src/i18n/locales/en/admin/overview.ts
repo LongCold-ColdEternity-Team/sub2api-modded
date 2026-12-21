@@ -1112,9 +1112,13 @@ export default {
       },
       modelPricing: {
         title: 'Per-model group pricing',
-        description: 'Overrides channel and built-in prices for matching models. Long-context tiers come from official presets — do not enter custom intervals. Use per-request tiers such as realtime, tts, and stt for audio.',
+        description: 'Overrides channel and built-in prices for matching models. Use a custom group rule or the existing channel/model context tiers. Use per-request tiers such as realtime, tts, and stt for audio.',
         longContext: 'Enable long-context tier pricing',
-        longContextHint: 'When checked, channel intervals or official preset tiers apply. Otherwise the first tier is used unless the account explicitly enables long-context billing.',
+        longContextHint: 'When enabled, the custom group rule takes precedence. Without a threshold, channel or model tiers apply. When disabled, the first tier applies unless the account explicitly enables long-context billing.',
+        longContextThreshold: 'Custom threshold (tokens)',
+        longContextMultiplier: 'Long-context rate multiplier',
+        longContextCustomHint: 'Leave blank or set to 0 to use channel/model rules. 1K = 1,000; enter 256000 for 256K. If input, cache write and cache read tokens together exceed the threshold, the multiplier applies to the whole token charge, including output, instead of other context tiers.',
+        longContextInvalid: 'Enter an integer threshold from 0 to 1,000,000,000 and a multiplier from 1 to 1000.',
         add: 'Add model price'
       },
       voicePricing: {

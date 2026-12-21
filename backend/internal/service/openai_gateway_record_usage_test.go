@@ -1262,6 +1262,33 @@ func swapInOpenAILadderCatalog(t *testing.T, svc *OpenAIGatewayService) {
 	svc.billingService = NewBillingService(cfg, newStubPricingServiceFromJSON(t, openAILadderCatalogJSON))
 }
 
+func TestOpenAIGatewayServiceRecordUsage_CustomGroupLongContext(t *testing.T) {
+	for _, tc := range []struct {
+		input int
+		rate  float64
+	}{{300000, 1}, {358000, 1}, {358001, 2.5}} {
+		usageRepo := &openAIRecordUsageLogRepoStub{inserted: true}
+		userRepo := &openAIRecordUsageUserRepoStub{}
+		svc := newOpenAIRecordUsageServiceForTest(usageRepo, userRepo, &openAIRecordUsageSubRepoStub{}, nil)
+		swapInOpenAILadderCatalog(t, svc)
+		key := openAIRecordUsageAPIKeyWithGroup(svc, 1014, true)
+		key.Group.LongContextThresholdTokens = 358000
+		key.Group.LongContextRateMultiplier = 2.5
+		err := svc.RecordUsage(context.Background(), &OpenAIRecordUsageInput{
+			Result: &OpenAIForwardResult{RequestID: "group_long_context",
+				Model: "gpt-5.4-2026-03-05", Duration: time.Second,
+				Usage: OpenAIUsage{InputTokens: tc.input, OutputTokens: 2000}},
+			APIKey: key, User: &User{ID: 2014}, Account: &Account{ID: 3014, Platform: PlatformOpenAI},
+		})
+		require.NoError(t, err)
+		require.NotNil(t, usageRepo.lastLog)
+		require.InDelta(t, float64(tc.input)*2.5e-6*tc.rate, usageRepo.lastLog.InputCost, 1e-9)
+		require.InDelta(t, 2000*15e-6*tc.rate, usageRepo.lastLog.OutputCost, 1e-9)
+		require.Equal(t, tc.rate > 1, usageRepo.lastLog.LongContextBillingApplied)
+		require.Equal(t, 1, userRepo.deductCalls)
+	}
+}
+
 func TestOpenAIGatewayServiceRecordUsage_Gpt54LongContextBillingEnabledPerAccount(t *testing.T) {
 	usageRepo := &openAIRecordUsageLogRepoStub{inserted: true}
 	userRepo := &openAIRecordUsageUserRepoStub{}

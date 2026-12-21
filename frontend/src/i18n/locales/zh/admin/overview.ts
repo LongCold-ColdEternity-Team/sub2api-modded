@@ -1109,9 +1109,13 @@ export default {
       },
       modelPricing: {
         title: '分组逐模型定价',
-        description: '匹配模型后覆盖渠道和内置价格。长上下文阶梯沿用官方/预设价卡，无需再手填区间。音频可用按次层级配置 realtime、tts、stt。',
+        description: '匹配模型后覆盖渠道和内置价格。长上下文可使用分组自定义规则，或沿用渠道/模型阶梯。音频可用按次层级配置 realtime、tts、stt。',
         longContext: '启用长上下文阶梯定价',
-        longContextHint: '勾选后按渠道区间或官方预设阶梯计费；关闭后默认按第一档，账号显式开启时除外。',
+        longContextHint: '勾选后优先使用本分组自定义规则，未设阈值时沿用渠道或模型阶梯。关闭后默认按第一档，账号显式开启时除外。',
+        longContextThreshold: '自定义阈值（Token）',
+        longContextMultiplier: '长上下文计费倍率（倍）',
+        longContextCustomHint: '填 0 或留空沿用渠道/模型规则。1K = 1000，例如 256K 填 256000。输入、缓存创建和缓存读取 Token 之和严格超过阈值后，整笔 Token 费用（含输出）乘此倍率，不叠加其他长上下文档。',
+        longContextInvalid: '阈值必须为 0 到 1,000,000,000 的整数，倍率必须在 1 到 1000 之间。',
         add: '添加模型价格'
       },
       voicePricing: {

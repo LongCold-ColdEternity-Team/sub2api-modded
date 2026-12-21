@@ -22146,6 +22146,10 @@ type GroupMutation struct {
 	audio_stt_price_per_hour                *float64
 	addaudio_stt_price_per_hour             *float64
 	long_context_pricing_enabled            *bool
+	long_context_threshold_tokens           *int
+	addlong_context_threshold_tokens        *int
+	long_context_rate_multiplier            *float64
+	addlong_context_rate_multiplier         *float64
 	model_pricing                           *jsontext.Value
 	appendmodel_pricing                     jsontext.Value
 	claude_code_only                        *bool
@@ -24554,6 +24558,118 @@ func (m *GroupMutation) ResetLongContextPricingEnabled() {
 	m.long_context_pricing_enabled = nil
 }
 
+// SetLongContextThresholdTokens sets the "long_context_threshold_tokens" field.
+func (m *GroupMutation) SetLongContextThresholdTokens(i int) {
+	m.long_context_threshold_tokens = &i
+	m.addlong_context_threshold_tokens = nil
+}
+
+// LongContextThresholdTokens returns the value of the "long_context_threshold_tokens" field in the mutation.
+func (m *GroupMutation) LongContextThresholdTokens() (r int, exists bool) {
+	v := m.long_context_threshold_tokens
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLongContextThresholdTokens returns the old "long_context_threshold_tokens" field's value of the Group entity.
+// If the Group object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GroupMutation) OldLongContextThresholdTokens(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLongContextThresholdTokens is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLongContextThresholdTokens requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLongContextThresholdTokens: %w", err)
+	}
+	return oldValue.LongContextThresholdTokens, nil
+}
+
+// AddLongContextThresholdTokens adds i to the "long_context_threshold_tokens" field.
+func (m *GroupMutation) AddLongContextThresholdTokens(i int) {
+	if m.addlong_context_threshold_tokens != nil {
+		*m.addlong_context_threshold_tokens += i
+	} else {
+		m.addlong_context_threshold_tokens = &i
+	}
+}
+
+// AddedLongContextThresholdTokens returns the value that was added to the "long_context_threshold_tokens" field in this mutation.
+func (m *GroupMutation) AddedLongContextThresholdTokens() (r int, exists bool) {
+	v := m.addlong_context_threshold_tokens
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetLongContextThresholdTokens resets all changes to the "long_context_threshold_tokens" field.
+func (m *GroupMutation) ResetLongContextThresholdTokens() {
+	m.long_context_threshold_tokens = nil
+	m.addlong_context_threshold_tokens = nil
+}
+
+// SetLongContextRateMultiplier sets the "long_context_rate_multiplier" field.
+func (m *GroupMutation) SetLongContextRateMultiplier(f float64) {
+	m.long_context_rate_multiplier = &f
+	m.addlong_context_rate_multiplier = nil
+}
+
+// LongContextRateMultiplier returns the value of the "long_context_rate_multiplier" field in the mutation.
+func (m *GroupMutation) LongContextRateMultiplier() (r float64, exists bool) {
+	v := m.long_context_rate_multiplier
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLongContextRateMultiplier returns the old "long_context_rate_multiplier" field's value of the Group entity.
+// If the Group object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *GroupMutation) OldLongContextRateMultiplier(ctx context.Context) (v float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLongContextRateMultiplier is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLongContextRateMultiplier requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLongContextRateMultiplier: %w", err)
+	}
+	return oldValue.LongContextRateMultiplier, nil
+}
+
+// AddLongContextRateMultiplier adds f to the "long_context_rate_multiplier" field.
+func (m *GroupMutation) AddLongContextRateMultiplier(f float64) {
+	if m.addlong_context_rate_multiplier != nil {
+		*m.addlong_context_rate_multiplier += f
+	} else {
+		m.addlong_context_rate_multiplier = &f
+	}
+}
+
+// AddedLongContextRateMultiplier returns the value that was added to the "long_context_rate_multiplier" field in this mutation.
+func (m *GroupMutation) AddedLongContextRateMultiplier() (r float64, exists bool) {
+	v := m.addlong_context_rate_multiplier
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetLongContextRateMultiplier resets all changes to the "long_context_rate_multiplier" field.
+func (m *GroupMutation) ResetLongContextRateMultiplier() {
+	m.long_context_rate_multiplier = nil
+	m.addlong_context_rate_multiplier = nil
+}
+
 // SetModelPricing sets the "model_pricing" field.
 func (m *GroupMutation) SetModelPricing(j jsontext.Value) {
 	m.model_pricing = &j
@@ -26104,7 +26220,7 @@ func (m *GroupMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *GroupMutation) Fields() []string {
-	fields := make([]string, 0, 70)
+	fields := make([]string, 0, 72)
 	if m.created_at != nil {
 		fields = append(fields, group.FieldCreatedAt)
 	}
@@ -26233,6 +26349,12 @@ func (m *GroupMutation) Fields() []string {
 	}
 	if m.long_context_pricing_enabled != nil {
 		fields = append(fields, group.FieldLongContextPricingEnabled)
+	}
+	if m.long_context_threshold_tokens != nil {
+		fields = append(fields, group.FieldLongContextThresholdTokens)
+	}
+	if m.long_context_rate_multiplier != nil {
+		fields = append(fields, group.FieldLongContextRateMultiplier)
 	}
 	if m.model_pricing != nil {
 		fields = append(fields, group.FieldModelPricing)
@@ -26409,6 +26531,10 @@ func (m *GroupMutation) Field(name string) (ent.Value, bool) {
 		return m.AudioSttPricePerHour()
 	case group.FieldLongContextPricingEnabled:
 		return m.LongContextPricingEnabled()
+	case group.FieldLongContextThresholdTokens:
+		return m.LongContextThresholdTokens()
+	case group.FieldLongContextRateMultiplier:
+		return m.LongContextRateMultiplier()
 	case group.FieldModelPricing:
 		return m.ModelPricing()
 	case group.FieldClaudeCodeOnly:
@@ -26558,6 +26684,10 @@ func (m *GroupMutation) OldField(ctx context.Context, name string) (ent.Value, e
 		return m.OldAudioSttPricePerHour(ctx)
 	case group.FieldLongContextPricingEnabled:
 		return m.OldLongContextPricingEnabled(ctx)
+	case group.FieldLongContextThresholdTokens:
+		return m.OldLongContextThresholdTokens(ctx)
+	case group.FieldLongContextRateMultiplier:
+		return m.OldLongContextRateMultiplier(ctx)
 	case group.FieldModelPricing:
 		return m.OldModelPricing(ctx)
 	case group.FieldClaudeCodeOnly:
@@ -26922,6 +27052,20 @@ func (m *GroupMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetLongContextPricingEnabled(v)
 		return nil
+	case group.FieldLongContextThresholdTokens:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLongContextThresholdTokens(v)
+		return nil
+	case group.FieldLongContextRateMultiplier:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLongContextRateMultiplier(v)
+		return nil
 	case group.FieldModelPricing:
 		v, ok := value.(jsontext.Value)
 		if !ok {
@@ -27185,6 +27329,12 @@ func (m *GroupMutation) AddedFields() []string {
 	if m.addaudio_stt_price_per_hour != nil {
 		fields = append(fields, group.FieldAudioSttPricePerHour)
 	}
+	if m.addlong_context_threshold_tokens != nil {
+		fields = append(fields, group.FieldLongContextThresholdTokens)
+	}
+	if m.addlong_context_rate_multiplier != nil {
+		fields = append(fields, group.FieldLongContextRateMultiplier)
+	}
 	if m.addfallback_group_id != nil {
 		fields = append(fields, group.FieldFallbackGroupID)
 	}
@@ -27255,6 +27405,10 @@ func (m *GroupMutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedAudioTtsPricePerMillionChars()
 	case group.FieldAudioSttPricePerHour:
 		return m.AddedAudioSttPricePerHour()
+	case group.FieldLongContextThresholdTokens:
+		return m.AddedLongContextThresholdTokens()
+	case group.FieldLongContextRateMultiplier:
+		return m.AddedLongContextRateMultiplier()
 	case group.FieldFallbackGroupID:
 		return m.AddedFallbackGroupID()
 	case group.FieldFallbackGroupIDOnInvalidRequest:
@@ -27429,6 +27583,20 @@ func (m *GroupMutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddAudioSttPricePerHour(v)
+		return nil
+	case group.FieldLongContextThresholdTokens:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddLongContextThresholdTokens(v)
+		return nil
+	case group.FieldLongContextRateMultiplier:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddLongContextRateMultiplier(v)
 		return nil
 	case group.FieldFallbackGroupID:
 		v, ok := value.(int64)
@@ -27768,6 +27936,12 @@ func (m *GroupMutation) ResetField(name string) error {
 		return nil
 	case group.FieldLongContextPricingEnabled:
 		m.ResetLongContextPricingEnabled()
+		return nil
+	case group.FieldLongContextThresholdTokens:
+		m.ResetLongContextThresholdTokens()
+		return nil
+	case group.FieldLongContextRateMultiplier:
+		m.ResetLongContextRateMultiplier()
 		return nil
 	case group.FieldModelPricing:
 		m.ResetModelPricing()

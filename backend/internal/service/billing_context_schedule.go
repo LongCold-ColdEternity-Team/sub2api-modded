@@ -118,7 +118,7 @@ func (s *BillingService) ResolveContextPricingSchedule(ctx context.Context, reso
 		return s.CalculateTokenCostForRequest(r)
 	}
 
-	plan := s.contextPricingBreakpoints(resolver, resolved, in.Model)
+	plan := s.contextPricingBreakpoints(resolver, resolved, in.Model, in.Group)
 	segments := buildContextSegments(plan.bounds)
 
 	tiers := make([]ContextPricingTier, 0, len(segments))
@@ -198,8 +198,11 @@ type contextBreakpointPlan struct {
 }
 
 // contextPricingBreakpoints 从计费自身的规则输入收集价格断点（不读取任何倍率）。
-func (s *BillingService) contextPricingBreakpoints(resolver *ModelPricingResolver, resolved *ResolvedPricing, model string) contextBreakpointPlan {
+func (s *BillingService) contextPricingBreakpoints(resolver *ModelPricingResolver, resolved *ResolvedPricing, model string, group *Group) contextBreakpointPlan {
 	plan := contextBreakpointPlan{}
+	if threshold, _, enabled := group.longContextOverride(); enabled {
+		return contextBreakpointPlan{bounds: []int{threshold}, thresholdBound: threshold, threshold: threshold}
+	}
 	if !resolved.longContextPricingEnabled {
 		return plan
 	}

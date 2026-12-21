@@ -260,6 +260,16 @@ func LongContextPricingEnabled(v bool) predicate.Group {
 	return predicate.Group(sql.FieldEQ(FieldLongContextPricingEnabled, v))
 }
 
+// LongContextThresholdTokens applies equality check predicate on the "long_context_threshold_tokens" field. It's identical to LongContextThresholdTokensEQ.
+func LongContextThresholdTokens(v int) predicate.Group {
+	return predicate.Group(sql.FieldEQ(FieldLongContextThresholdTokens, v))
+}
+
+// LongContextRateMultiplier applies equality check predicate on the "long_context_rate_multiplier" field. It's identical to LongContextRateMultiplierEQ.
+func LongContextRateMultiplier(v float64) predicate.Group {
+	return predicate.Group(sql.FieldEQ(FieldLongContextRateMultiplier, v))
+}
+
 // ClaudeCodeOnly applies equality check predicate on the "claude_code_only" field. It's identical to ClaudeCodeOnlyEQ.
 func ClaudeCodeOnly(v bool) predicate.Group {
 	return predicate.Group(sql.FieldEQ(FieldClaudeCodeOnly, v))
@@ -2148,6 +2158,86 @@ func LongContextPricingEnabledEQ(v bool) predicate.Group {
 // LongContextPricingEnabledNEQ applies the NEQ predicate on the "long_context_pricing_enabled" field.
 func LongContextPricingEnabledNEQ(v bool) predicate.Group {
 	return predicate.Group(sql.FieldNEQ(FieldLongContextPricingEnabled, v))
+}
+
+// LongContextThresholdTokensEQ applies the EQ predicate on the "long_context_threshold_tokens" field.
+func LongContextThresholdTokensEQ(v int) predicate.Group {
+	return predicate.Group(sql.FieldEQ(FieldLongContextThresholdTokens, v))
+}
+
+// LongContextThresholdTokensNEQ applies the NEQ predicate on the "long_context_threshold_tokens" field.
+func LongContextThresholdTokensNEQ(v int) predicate.Group {
+	return predicate.Group(sql.FieldNEQ(FieldLongContextThresholdTokens, v))
+}
+
+// LongContextThresholdTokensIn applies the In predicate on the "long_context_threshold_tokens" field.
+func LongContextThresholdTokensIn(vs ...int) predicate.Group {
+	return predicate.Group(sql.FieldIn(FieldLongContextThresholdTokens, vs...))
+}
+
+// LongContextThresholdTokensNotIn applies the NotIn predicate on the "long_context_threshold_tokens" field.
+func LongContextThresholdTokensNotIn(vs ...int) predicate.Group {
+	return predicate.Group(sql.FieldNotIn(FieldLongContextThresholdTokens, vs...))
+}
+
+// LongContextThresholdTokensGT applies the GT predicate on the "long_context_threshold_tokens" field.
+func LongContextThresholdTokensGT(v int) predicate.Group {
+	return predicate.Group(sql.FieldGT(FieldLongContextThresholdTokens, v))
+}
+
+// LongContextThresholdTokensGTE applies the GTE predicate on the "long_context_threshold_tokens" field.
+func LongContextThresholdTokensGTE(v int) predicate.Group {
+	return predicate.Group(sql.FieldGTE(FieldLongContextThresholdTokens, v))
+}
+
+// LongContextThresholdTokensLT applies the LT predicate on the "long_context_threshold_tokens" field.
+func LongContextThresholdTokensLT(v int) predicate.Group {
+	return predicate.Group(sql.FieldLT(FieldLongContextThresholdTokens, v))
+}
+
+// LongContextThresholdTokensLTE applies the LTE predicate on the "long_context_threshold_tokens" field.
+func LongContextThresholdTokensLTE(v int) predicate.Group {
+	return predicate.Group(sql.FieldLTE(FieldLongContextThresholdTokens, v))
+}
+
+// LongContextRateMultiplierEQ applies the EQ predicate on the "long_context_rate_multiplier" field.
+func LongContextRateMultiplierEQ(v float64) predicate.Group {
+	return predicate.Group(sql.FieldEQ(FieldLongContextRateMultiplier, v))
+}
+
+// LongContextRateMultiplierNEQ applies the NEQ predicate on the "long_context_rate_multiplier" field.
+func LongContextRateMultiplierNEQ(v float64) predicate.Group {
+	return predicate.Group(sql.FieldNEQ(FieldLongContextRateMultiplier, v))
+}
+
+// LongContextRateMultiplierIn applies the In predicate on the "long_context_rate_multiplier" field.
+func LongContextRateMultiplierIn(vs ...float64) predicate.Group {
+	return predicate.Group(sql.FieldIn(FieldLongContextRateMultiplier, vs...))
+}
+
+// LongContextRateMultiplierNotIn applies the NotIn predicate on the "long_context_rate_multiplier" field.
+func LongContextRateMultiplierNotIn(vs ...float64) predicate.Group {
+	return predicate.Group(sql.FieldNotIn(FieldLongContextRateMultiplier, vs...))
+}
+
+// LongContextRateMultiplierGT applies the GT predicate on the "long_context_rate_multiplier" field.
+func LongContextRateMultiplierGT(v float64) predicate.Group {
+	return predicate.Group(sql.FieldGT(FieldLongContextRateMultiplier, v))
+}
+
+// LongContextRateMultiplierGTE applies the GTE predicate on the "long_context_rate_multiplier" field.
+func LongContextRateMultiplierGTE(v float64) predicate.Group {
+	return predicate.Group(sql.FieldGTE(FieldLongContextRateMultiplier, v))
+}
+
+// LongContextRateMultiplierLT applies the LT predicate on the "long_context_rate_multiplier" field.
+func LongContextRateMultiplierLT(v float64) predicate.Group {
+	return predicate.Group(sql.FieldLT(FieldLongContextRateMultiplier, v))
+}
+
+// LongContextRateMultiplierLTE applies the LTE predicate on the "long_context_rate_multiplier" field.
+func LongContextRateMultiplierLTE(v float64) predicate.Group {
+	return predicate.Group(sql.FieldLTE(FieldLongContextRateMultiplier, v))
 }
 
 // ModelPricingIsNil applies the IsNil predicate on the "model_pricing" field.

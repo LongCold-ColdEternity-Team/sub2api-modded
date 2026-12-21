@@ -75,8 +75,12 @@ type Group struct {
 
 	// ModelPricing overrides channel and built-in prices for matching models.
 	// Token intervals are selected only when LongContextPricingEnabled is true.
-	LongContextPricingEnabled bool
-	ModelPricing              []ChannelModelPricing
+	// Token intervals are selected only when LongContextThresholdTokens is true.
+	// Token intervals are selected only when LongContextRateMultiplier is true.
+	LongContextPricingEnabled  bool
+	LongContextThresholdTokens int
+	LongContextRateMultiplier  float64
+	ModelPricing               []ChannelModelPricing
 
 	// Claude Code 客户端限制
 	ClaudeCodeOnly  bool

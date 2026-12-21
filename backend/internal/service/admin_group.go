@@ -412,6 +412,29 @@ func normalizeUpdateGroupInputForSimpleMode(input *UpdateGroupInput) {
 	*input = UpdateGroupInput{Name: input.Name, Description: input.Description, I18n: input.I18n}
 }
 
+func applyGroupLongContextOverride(group *Group, threshold *int, multiplier *float64) error {
+	nextThreshold := group.LongContextThresholdTokens
+	nextMultiplier := group.LongContextRateMultiplier
+	if nextMultiplier == 0 {
+		nextMultiplier = 1
+	}
+	if threshold != nil {
+		nextThreshold = *threshold
+	}
+	if multiplier != nil {
+		nextMultiplier = *multiplier
+	}
+	if nextThreshold < 0 || nextThreshold > 1_000_000_000 {
+		return infraerrors.BadRequest("INVALID_LONG_CONTEXT_THRESHOLD", "long_context_threshold_tokens must be between 0 and 1000000000")
+	}
+	if !(nextMultiplier >= 1 && nextMultiplier <= 1000) {
+		return infraerrors.BadRequest("INVALID_LONG_CONTEXT_MULTIPLIER", "long_context_rate_multiplier must be between 1 and 1000")
+	}
+	group.LongContextThresholdTokens = nextThreshold
+	group.LongContextRateMultiplier = nextMultiplier
+	return nil
+}
+
 func (s *adminServiceImpl) CreateGroup(ctx context.Context, input *CreateGroupInput) (*Group, error) {
 	if s.cfg != nil && s.cfg.RunMode == config.RunModeSimple && NormalizeGroupPlatform(input.Platform) == PlatformComposite {
 		return nil, infraerrors.BadRequest("SIMPLE_MODE_GROUP_NOT_BINDABLE", "composite groups are not supported in simple mode")
@@ -421,6 +444,10 @@ func (s *adminServiceImpl) CreateGroup(ctx context.Context, input *CreateGroupIn
 	}
 	if input.RateMultiplier <= 0 {
 		return nil, errors.New("rate_multiplier must be > 0")
+	}
+	var longContext Group
+	if err := applyGroupLongContextOverride(&longContext, input.LongContextThresholdTokens, input.LongContextRateMultiplier); err != nil {
+		return nil, err
 	}
 	i18n, err := normalizeGroupI18n(input.I18n)
 	if err != nil {
@@ -610,6 +637,8 @@ func (s *adminServiceImpl) CreateGroup(ctx context.Context, input *CreateGroupIn
 		WeeklyLimitUSD:                  weeklyLimit,
 		MonthlyLimitUSD:                 monthlyLimit,
 		LongContextPricingEnabled:       input.LongContextPricingEnabled,
+		LongContextThresholdTokens:      longContext.LongContextThresholdTokens,
+		LongContextRateMultiplier:       longContext.LongContextRateMultiplier,
 		ModelPricing:                    modelPricing,
 		AllowImageGeneration:            allowImageGeneration,
 		AllowBatchImageGeneration:       allowBatchImageGeneration,
@@ -839,6 +868,9 @@ func (s *adminServiceImpl) UpdateGroup(ctx context.Context, id int64, input *Upd
 	}
 	if input.LongContextPricingEnabled != nil {
 		group.LongContextPricingEnabled = *input.LongContextPricingEnabled
+	}
+	if err := applyGroupLongContextOverride(group, input.LongContextThresholdTokens, input.LongContextRateMultiplier); err != nil {
+		return nil, err
 	}
 	if input.ModelPricing != nil {
 		modelPricing, normalizeErr := normalizeGroupModelPricing(group.Platform, *input.ModelPricing)

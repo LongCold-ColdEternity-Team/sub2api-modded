@@ -102,6 +102,10 @@ const (
 	FieldAudioSttPricePerHour = "audio_stt_price_per_hour"
 	// FieldLongContextPricingEnabled holds the string denoting the long_context_pricing_enabled field in the database.
 	FieldLongContextPricingEnabled = "long_context_pricing_enabled"
+	// FieldLongContextThresholdTokens holds the string denoting the long_context_threshold_tokens field in the database.
+	FieldLongContextThresholdTokens = "long_context_threshold_tokens"
+	// FieldLongContextRateMultiplier holds the string denoting the long_context_rate_multiplier field in the database.
+	FieldLongContextRateMultiplier = "long_context_rate_multiplier"
 	// FieldModelPricing holds the string denoting the model_pricing field in the database.
 	FieldModelPricing = "model_pricing"
 	// FieldClaudeCodeOnly holds the string denoting the claude_code_only field in the database.
@@ -274,6 +278,8 @@ var Columns = []string{
 	FieldAudioTtsPricePerMillionChars,
 	FieldAudioSttPricePerHour,
 	FieldLongContextPricingEnabled,
+	FieldLongContextThresholdTokens,
+	FieldLongContextRateMultiplier,
 	FieldModelPricing,
 	FieldClaudeCodeOnly,
 	FieldFallbackGroupID,
@@ -400,6 +406,14 @@ var (
 	AudioSttPricePerHourValidator func(float64) error
 	// DefaultLongContextPricingEnabled holds the default value on creation for the "long_context_pricing_enabled" field.
 	DefaultLongContextPricingEnabled bool
+	// DefaultLongContextThresholdTokens holds the default value on creation for the "long_context_threshold_tokens" field.
+	DefaultLongContextThresholdTokens int
+	// LongContextThresholdTokensValidator is a validator for the "long_context_threshold_tokens" field. It is called by the builders before save.
+	LongContextThresholdTokensValidator func(int) error
+	// DefaultLongContextRateMultiplier holds the default value on creation for the "long_context_rate_multiplier" field.
+	DefaultLongContextRateMultiplier float64
+	// LongContextRateMultiplierValidator is a validator for the "long_context_rate_multiplier" field. It is called by the builders before save.
+	LongContextRateMultiplierValidator func(float64) error
 	// DefaultClaudeCodeOnly holds the default value on creation for the "claude_code_only" field.
 	DefaultClaudeCodeOnly bool
 	// DefaultModelRoutingEnabled holds the default value on creation for the "model_routing_enabled" field.
@@ -665,6 +679,16 @@ func ByAudioSttPricePerHour(opts ...sql.OrderTermOption) OrderOption {
 // ByLongContextPricingEnabled orders the results by the long_context_pricing_enabled field.
 func ByLongContextPricingEnabled(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldLongContextPricingEnabled, opts...).ToFunc()
+}
+
+// ByLongContextThresholdTokens orders the results by the long_context_threshold_tokens field.
+func ByLongContextThresholdTokens(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLongContextThresholdTokens, opts...).ToFunc()
+}
+
+// ByLongContextRateMultiplier orders the results by the long_context_rate_multiplier field.
+func ByLongContextRateMultiplier(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLongContextRateMultiplier, opts...).ToFunc()
 }
 
 // ByClaudeCodeOnly orders the results by the claude_code_only field.

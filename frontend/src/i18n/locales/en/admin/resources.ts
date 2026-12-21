@@ -535,7 +535,7 @@ export default {
       inputCost: 'Input Cost',
       outputCost: 'Output Cost',
       longContext: 'Long context',
-      longContextPricingTooltip: 'Long-context pricing was applied. Input and output rates depend on the pricing tier, not a uniform multiplier.',
+      longContextPricingTooltip: 'Long-context pricing was applied. Charges depend on group rules or channel/model rates.',
       cacheCreationCost: 'Cache Creation Cost',
       cacheReadCost: 'Cache Read Cost',
       inputTokens: 'Input Tokens',
