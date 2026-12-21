@@ -98,7 +98,43 @@ RUN --mount=type=cache,id=sub2api-gomod,target=/go/pkg/mod \
     ./cmd/server
 
 # -----------------------------------------------------------------------------
-# Stage 3: PostgreSQL Client (version-matched with docker-compose)
+# Optional Ubuntu 24.04 runtime for the GHCR build. Keep the default Alpine
+# stage last so existing downstream builds do not change base images.
+# -----------------------------------------------------------------------------
+FROM ubuntu:24.04 AS ubuntu-runtime
+
+RUN apt-get update && \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates curl gosu tzdata && \
+    install -d -m 0755 /etc/apt/keyrings && \
+    curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc -o /etc/apt/keyrings/pgdg.asc && \
+    echo 'deb [signed-by=/etc/apt/keyrings/pgdg.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main' > /etc/apt/sources.list.d/pgdg.list && \
+    apt-get update && \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends postgresql-client-18 && \
+    rm -rf /var/lib/apt/lists/* && \
+    ln -s "$(command -v gosu)" /usr/local/bin/su-exec && \
+    group_1000="$(getent group 1000 | cut -d: -f1)" && \
+    user_1000="$(getent passwd 1000 | cut -d: -f1)" && \
+    if [ -n "$group_1000" ]; then groupmod --new-name sub2api "$group_1000"; else groupadd --gid 1000 sub2api; fi && \
+    if [ -n "$user_1000" ]; then \
+      usermod --login sub2api --gid sub2api --home /app --shell /bin/sh "$user_1000"; \
+    else \
+      useradd --uid 1000 --gid sub2api --home-dir /app --shell /bin/sh --no-create-home sub2api; \
+    fi
+
+WORKDIR /app
+COPY --from=backend-builder --chown=sub2api:sub2api /app/sub2api /app/sub2api
+COPY --from=backend-builder --chown=sub2api:sub2api /app/backend/resources /app/resources
+RUN install -d -o sub2api -g sub2api /app/data
+COPY --chmod=0755 deploy/docker-entrypoint.sh /app/docker-entrypoint.sh
+
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \
+    CMD curl -fsS --max-time 5 http://localhost:${SERVER_PORT:-8080}/health || exit 1
+ENTRYPOINT ["/app/docker-entrypoint.sh"]
+CMD ["/app/sub2api"]
+
+# -----------------------------------------------------------------------------
+# PostgreSQL Client (version-matched with docker-compose)
 # -----------------------------------------------------------------------------
 FROM ${POSTGRES_IMAGE} AS pg-client
 
