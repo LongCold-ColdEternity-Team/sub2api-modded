@@ -158,7 +158,17 @@
             <button
               type="button"
               class="tab !px-2 !py-1 text-xs"
+              :class="trendView === 'cards' ? 'tab-active' : ''"
+              :aria-pressed="trendView === 'cards'"
+              @click="trendView = 'cards'"
+            >
+              {{ t('channelStatus.cards.view') }}
+            </button>
+            <button
+              type="button"
+              class="tab !px-2 !py-1 text-xs"
               :class="trendView === 'pulse' ? 'tab-active' : ''"
+              :aria-pressed="trendView === 'pulse'"
               @click="trendView = 'pulse'"
             >
               {{ t('channelMonitorV2.trendView.pulse') }}
@@ -167,6 +177,7 @@
               type="button"
               class="tab !px-2 !py-1 text-xs"
               :class="trendView === 'line' ? 'tab-active' : ''"
+              :aria-pressed="trendView === 'line'"
               @click="trendView = 'line'"
             >
               {{ t('channelMonitorV2.trendView.line') }}
@@ -247,7 +258,7 @@
         />
       </section>
 
-      <div class="relative min-h-[320px]">
+      <div class="relative">
         <MonitorTrendChart
           v-if="trendView === 'line'"
           :trend="snapshot?.trend || []"
@@ -255,12 +266,13 @@
           :loading="loading && !snapshot"
         />
         <RelayPulseMatrix
-          v-else-if="matrix"
+          v-else-if="matrix && trendView === 'pulse'"
           :rows="matrixRows"
           :coverage="matrix.coverage"
           :health-mode="healthMode"
           :show-throughput="showThroughput"
         />
+        <ChannelTrafficCardGrid v-else-if="matrix" :rows="matrixRows" :show-throughput="showThroughput" />
         <div
           v-else-if="loading"
           class="card flex min-h-[320px] items-center justify-center !rounded-3xl !border-0 text-sm text-gray-400 shadow-sm ring-1 ring-gray-900/5 dark:ring-dark-700"
@@ -470,6 +482,7 @@ import MetricCell from '@/features/channel-monitor-v2/MetricCell.vue'
 import MonitorRankBadge from '@/features/channel-monitor-v2/MonitorRankBadge.vue'
 import MonitorTrendChart from '@/features/channel-monitor-v2/MonitorTrendChart.vue'
 import RelayPulseMatrix from '@/features/channel-monitor-v2/RelayPulseMatrix.vue'
+import ChannelTrafficCardGrid from '@/features/channel-monitor-v2/ChannelTrafficCardGrid.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useAppStore } from '@/stores/app'
 import { extractApiErrorMessage } from '@/utils/apiError'
@@ -503,7 +516,7 @@ import {
 
 type Tab = 'models' | 'errors' | 'users'
 type HealthMode = 'overall' | 'success' | 'ttft' | 'cache'
-type TrendView = 'pulse' | 'line'
+type TrendView = 'cards' | 'pulse' | 'line'
 
 const route = useRoute()
 const router = useRouter()
@@ -687,7 +700,7 @@ function parseHealthMode(value: unknown): HealthMode {
   return allowed.includes(value as HealthMode) ? (value as HealthMode) : 'overall'
 }
 function parseTrendView(value: unknown): TrendView {
-  return value === 'line' ? 'line' : 'pulse'
+  return value === 'line' || value === 'pulse' ? value : 'cards'
 }
 function syncQuery() {
   void router.replace({
@@ -698,7 +711,7 @@ function syncQuery() {
       model: filter.value.models.join(',') || undefined,
       group_by: matrixGroupBy.value,
       health_mode: healthMode.value,
-      trend_view: trendView.value === 'line' ? 'line' : undefined,
+      trend_view: trendView.value !== 'cards' ? trendView.value : undefined,
       tab: activeTab.value,
     },
   })

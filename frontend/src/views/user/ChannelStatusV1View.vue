@@ -46,8 +46,9 @@ import MonitorHero, {
 } from '@/components/user/monitor/MonitorHero.vue'
 import MonitorCardGrid from '@/components/user/monitor/MonitorCardGrid.vue'
 import MonitorDetailDialog from '@/components/user/MonitorDetailDialog.vue'
-import { DEFAULT_INTERVAL_SECONDS, STATUS_OPERATIONAL } from '@/constants/channelMonitor'
+import { DEFAULT_INTERVAL_SECONDS } from '@/constants/channelMonitor'
 import { useAutoRefresh } from '@/composables/useAutoRefresh'
+import { probeCardStatus } from '@/components/user/monitor/channelStatusPresentation'
 
 const { t } = useI18n()
 const appStore = useAppStore()
@@ -74,12 +75,10 @@ const countdown = autoRefresh.countdown
 
 // ── Computed ──
 const overallStatus = computed<OverallStatus>(() => {
-  if (items.value.length === 0) return 'operational'
-  for (const it of items.value) {
-    if (it.primary_status === 'failed' || it.primary_status === 'error') return 'degraded'
-    if (it.primary_status !== STATUS_OPERATIONAL) return 'degraded'
-  }
-  return 'operational'
+  const statuses = items.value.map(item => probeCardStatus(item.primary_status))
+  if (statuses.every(status => status === null)) return null
+  if (statuses.every(status => status === 'unavailable')) return 'unavailable'
+  return statuses.every(status => status === 'operational') ? 'operational' : 'degraded'
 })
 
 const detailTitle = computed(() => {

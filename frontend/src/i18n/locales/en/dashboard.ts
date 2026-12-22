@@ -505,6 +505,11 @@ export default {
 
   // Shared keys for channel monitor (admin + user views)
   monitorCommon: {
+    channelStatus: {
+      operational: { label: 'Running normally', description: 'The route is operating normally' },
+      degraded: { label: 'Performance degraded', description: 'Recovery is being investigated. Please wait.' },
+      unavailable: { label: 'Temporarily unavailable', description: 'No route is available right now. Recovery is in progress.' }
+    },
     status: {
       operational: 'Operational',
       degraded: 'Degraded',
@@ -559,7 +564,7 @@ export default {
     availabilityPrefix: 'Availability',
     dialogLatency: 'Dialog Latency',
     endpointPing: 'Endpoint PING',
-    history60pts: 'HISTORY ({n} PTS)',
+    history30pts: 'LAST {n} CHECKS',
     nextUpdateIn: 'NEXT UPDATE IN {n}s',
     past: 'PAST',
     now: 'NOW',
@@ -576,6 +581,16 @@ export default {
   // Channel Status (user-facing read-only view)
   channelStatus: {
     title: 'Channel Status',
+    cards: {
+      view: 'Cards',
+      success30m: '30-minute probe success',
+      availability5m: '5-minute availability',
+      trafficHistory: 'Last {n} time buckets',
+      earlier: 'Earlier',
+      latest: 'Latest',
+      noRecord: 'No record',
+      insufficientData: 'Insufficient data'
+    },
     description: 'Inspect channel availability, latency and recent status',
     searchPlaceholder: 'Search channels...',
     allProviders: 'All Providers',

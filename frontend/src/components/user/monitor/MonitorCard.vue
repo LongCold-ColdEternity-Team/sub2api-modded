@@ -1,76 +1,38 @@
 <template>
   <button
     type="button"
-    class="group text-left p-5 rounded-2xl min-h-[280px] w-full bg-white/70 backdrop-blur-xl border border-gray-200/80 shadow-card dark:bg-dark-800/60 dark:border-dark-700/70 hover:-translate-y-1 hover:shadow-card-hover dark:hover:border-primary-500/30 hover:border-gray-300 transition-all duration-300 ease-out flex flex-col"
+    class="flex w-full min-w-0 flex-col rounded-2xl border border-stone-200 bg-white p-4 text-left transition-colors hover:border-stone-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 dark:border-[#302c28] dark:bg-[#151412] dark:hover:border-stone-500 sm:p-5"
     @click="emit('click')"
   >
-    <!-- Header: icon + name/model + status chip -->
-    <div class="flex items-start gap-3">
-      <span
-        class="w-9 h-9 rounded-xl ring-1 ring-black/5 dark:ring-white/10 grid place-items-center flex-shrink-0"
-        :class="[providerGradient(item.provider), providerTintClass]"
-      >
-        <ProviderIcon :provider="item.provider" :size="20" />
-      </span>
-      <div class="flex-1 min-w-0">
-        <div class="text-base font-semibold truncate text-gray-900 dark:text-gray-100">
-          {{ item.name }}
+    <div class="flex items-start justify-between gap-3">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <h2 class="min-w-0 break-words text-base font-bold text-gray-900 dark:text-white">{{ item.name }}</h2>
+          <span class="rounded-md bg-stone-100 px-1.5 py-0.5 text-[11px] font-medium text-stone-700 dark:bg-stone-800 dark:text-stone-300">{{ providerLabel(item.provider) }}</span>
         </div>
-        <div class="mt-0.5 flex items-center gap-1.5 min-w-0">
-          <span
-            class="inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-medium flex-shrink-0"
-            :class="providerBadgeClass(item.provider)"
-          >
-            {{ providerLabel(item.provider) }}
-          </span>
-          <!-- 纯配额模式主模型是占位符 "quota"，展示层替换为本地化「配额」标签 -->
-          <span class="font-mono text-xs truncate text-gray-500 dark:text-gray-400">
-            {{ formatMonitorModel(item.primary_model) }}
-          </span>
-          <span
-            v-if="item.group_name"
-            class="inline-flex items-center rounded-md px-1.5 py-0.5 text-[10px] font-medium bg-gray-100 text-gray-600 dark:bg-dark-700 dark:text-gray-300 flex-shrink-0"
-          >
-            {{ item.group_name }}
-          </span>
-        </div>
+        <p class="mt-1 break-words text-xs text-gray-600 dark:text-stone-400">
+          {{ [item.group_name, formatMonitorModel(item.primary_model)].filter(Boolean).join(' · ') }}
+        </p>
       </div>
-      <span
-        class="px-2.5 py-1 rounded-full text-xs font-semibold flex-shrink-0"
-        :class="statusBadgeClass(item.primary_status)"
-      >
-        {{ statusLabel(item.primary_status) }}
-      </span>
+      <ChannelStatusBadge :status="currentStatus" />
     </div>
 
-    <!-- Metrics -->
-    <MonitorMetricPair
-      primary-icon="bolt"
-      :primary-label="t('monitorCommon.dialogLatency')"
-      :primary-value="formatLatency(item.primary_latency_ms)"
-      primary-unit="ms"
-      secondary-icon="globe"
-      :secondary-label="t('monitorCommon.endpointPing')"
-      :secondary-value="formatLatency(item.primary_ping_latency_ms)"
-      secondary-unit="ms"
-    />
+    <p v-if="currentStatus && currentStatus !== 'operational'" class="mt-2 text-xs text-gray-600 dark:text-stone-400">
+      {{ t(`monitorCommon.channelStatus.${currentStatus}.description`) }}
+    </p>
 
-    <!-- 配额模式：最新用量/余额快照（服务端已按系统开关剥离，此处 flag 为纵深防御） -->
-    <MonitorQuotaView v-if="quotaVisible" :snapshot="item.latest_quota" class="mt-2" />
+    <dl class="mt-4 grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
+      <div v-for="metric in metrics" :key="metric.label" class="min-w-0">
+        <dt class="text-gray-600 dark:text-stone-400">{{ metric.label }}</dt>
+        <dd class="mt-1 font-semibold tabular-nums text-gray-900 dark:text-stone-100">{{ metric.value }}</dd>
+      </div>
+    </dl>
 
-    <!-- Divider -->
-    <div class="mt-4 border-t border-gray-100 dark:border-dark-700/60"></div>
+    <MonitorQuotaView v-if="quotaVisible" :snapshot="item.latest_quota" class="mt-3" />
 
-    <!-- Availability row -->
-    <MonitorAvailabilityRow
-      :window-label="availabilityLabel"
-      :value="availabilityValue"
-      :samples-label="extraModelsCountLabel"
-    />
-
-    <!-- Timeline -->
-    <MonitorTimeline
-      :buckets="item.timeline"
+    <ChannelHistoryTrack
+      :slots="history"
+      :history-label="t('monitorCommon.history30pts', { n: RECENT_CHANNEL_RECORDS })"
       :countdown-seconds="countdownSeconds"
     />
   </button>
@@ -80,30 +42,12 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { UserMonitorView } from '@/api/channelMonitor'
-import {
-  useChannelMonitorFormat,
-  providerGradient,
-} from '@/composables/useChannelMonitorFormat'
+import { useChannelMonitorFormat } from '@/composables/useChannelMonitorFormat'
 import { isChannelMonitorQuotaVisible } from '@/utils/featureFlags'
-import ProviderIcon from './ProviderIcon.vue'
-import MonitorMetricPair from './MonitorMetricPair.vue'
-import MonitorAvailabilityRow from './MonitorAvailabilityRow.vue'
-import MonitorTimeline from './MonitorTimeline.vue'
 import MonitorQuotaView from '@/components/common/MonitorQuotaView.vue'
-
-// 图标配色与 utils/platformColors.ts 的平台色对齐（新 4 家 + ollama_cloud）。
-const PROVIDER_TINT: Record<string, string> = {
-  openai: 'text-emerald-600 dark:text-emerald-300',
-  anthropic: 'text-orange-600 dark:text-orange-300',
-  gemini: 'text-sky-600 dark:text-sky-300',
-  grok: 'text-zinc-700 dark:text-zinc-200',
-  antigravity: 'text-purple-600 dark:text-purple-300',
-  kimi: 'text-pink-600 dark:text-pink-300',
-  zhipu: 'text-indigo-600 dark:text-indigo-300',
-  deepseek: 'text-teal-600 dark:text-teal-300',
-  opencode_go: 'text-amber-700 dark:text-amber-300',
-  ollama_cloud: 'text-stone-600 dark:text-stone-300',
-}
+import ChannelStatusBadge from './ChannelStatusBadge.vue'
+import ChannelHistoryTrack from './ChannelHistoryTrack.vue'
+import { probeCardStatus, RECENT_CHANNEL_RECORDS } from './channelStatusPresentation'
 
 const props = defineProps<{
   item: UserMonitorView
@@ -112,36 +56,37 @@ const props = defineProps<{
   countdownSeconds: number
 }>()
 
-const emit = defineEmits<{
-  (e: 'click'): void
-}>()
-
+const emit = defineEmits<{ click: [] }>()
 const { t } = useI18n()
-const {
-  statusLabel,
-  statusBadgeClass,
-  providerLabel,
-  providerBadgeClass,
-  formatLatency,
-  formatMonitorModel,
-} = useChannelMonitorFormat()
+const { providerLabel, formatLatency, formatMonitorModel, formatRelativeTime, formatPercent } = useChannelMonitorFormat()
+const currentStatus = computed(() => probeCardStatus(props.item.primary_status))
+const quotaVisible = computed(() => isChannelMonitorQuotaVisible() && !!props.item.latest_quota)
+const history = computed(() => (props.item.timeline ?? []).slice(0, RECENT_CHANNEL_RECORDS).reverse().map(point => {
+  const status = probeCardStatus(point.status)
+  const label = status ? t(`monitorCommon.channelStatus.${status}.label`) : t('channelStatus.cards.noRecord')
+  const latency = point.latency_ms == null ? '' : ` · ${formatLatency(point.latency_ms)} ms`
+  return { status, label: `${formatRelativeTime(point.checked_at)} · ${label}${latency}` }
+}))
 
-const providerTintClass = computed(() =>
-  PROVIDER_TINT[props.item.provider] ?? 'text-gray-500 dark:text-gray-300'
-)
+function recentRate(minutes: number) {
+  const now = Date.now()
+  const start = now - minutes * 60_000
+  const records = (props.item.timeline ?? []).filter(point => {
+    const time = Date.parse(point.checked_at)
+    return time >= start && time <= now && probeCardStatus(point.status) !== null
+  })
+  if (!records.length) return '—'
+  const available = records.filter(point => point.status === 'operational' || point.status === 'degraded').length
+  return formatPercent(available * 100 / records.length)
+}
 
-const quotaVisible = computed(
-  () => isChannelMonitorQuotaVisible() && !!props.item.latest_quota
-)
-
-const availabilityLabel = computed(() => {
-  const win = t(`channelStatus.windowTab.${props.window}`)
-  return `${t('monitorCommon.availabilityPrefix')} · ${win}`
-})
-
-const extraModelsCountLabel = computed(() => {
-  const count = props.item.extra_models?.length ?? 0
-  if (count === 0) return undefined
-  return t('monitorCommon.extraModelsCount', { n: count })
-})
+const metrics = computed(() => [
+  { label: t('channelStatus.cards.success30m'), value: recentRate(30) },
+  { label: t('channelStatus.cards.availability5m'), value: recentRate(5) },
+  { label: t('monitorCommon.dialogLatency'), value: props.item.primary_latency_ms == null ? '—' : `${formatLatency(props.item.primary_latency_ms)} ms` },
+  {
+    label: `${t(`channelStatus.windowTab.${props.window}`)} · ${t('monitorCommon.availabilityPrefix')}`,
+    value: currentStatus.value && props.availabilityValue != null ? formatPercent(props.availabilityValue) : '—',
+  },
+])
 </script>

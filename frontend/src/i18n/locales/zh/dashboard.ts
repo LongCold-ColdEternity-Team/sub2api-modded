@@ -510,6 +510,11 @@ export default {
 
   // Shared keys for channel monitor (admin + user views)
   monitorCommon: {
+    channelStatus: {
+      operational: { label: '运行正常', description: '线路运行稳定' },
+      degraded: { label: '性能下降', description: '正在排查恢复，请稍等' },
+      unavailable: { label: '暂不可用', description: '当前没有可用线路，正在恢复中' }
+    },
     status: {
       operational: '正常',
       degraded: '降级',
@@ -564,7 +569,7 @@ export default {
     availabilityPrefix: '可用性',
     dialogLatency: '对话延迟',
     endpointPing: '端点 PING',
-    history60pts: '近 {n} 次记录',
+    history30pts: '近 {n} 次记录',
     nextUpdateIn: '{n}s 后刷新',
     past: 'PAST',
     now: 'NOW',
@@ -581,6 +586,16 @@ export default {
   // Channel Status (user-facing read-only view)
   channelStatus: {
     title: '渠道状态',
+    cards: {
+      view: '卡片',
+      success30m: '近 30 分钟探测成功率',
+      availability5m: '近 5 分钟可用率',
+      trafficHistory: '近 {n} 个统计时段',
+      earlier: '较早',
+      latest: '最新',
+      noRecord: '无记录',
+      insufficientData: '样本不足'
+    },
     description: '查看渠道可用性、延迟和近期状态',
     searchPlaceholder: '搜索渠道...',
     allProviders: '全部供应商',

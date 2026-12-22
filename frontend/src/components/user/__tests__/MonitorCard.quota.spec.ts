@@ -45,17 +45,45 @@ function mountCard(item: UserMonitorView) {
       availabilityValue: 100,
       countdownSeconds: 0,
     },
-    global: {
-      stubs: {
-        MonitorMetricPair: true,
-        MonitorAvailabilityRow: true,
-        MonitorTimeline: true,
-      },
-    },
   })
 }
 
 describe('MonitorCard quota snapshot visibility', () => {
+  it.each([
+    ['operational', 'monitorCommon.channelStatus.operational.label', null],
+    ['degraded', 'monitorCommon.channelStatus.degraded.label', 'monitorCommon.channelStatus.degraded.description'],
+    ['failed', 'monitorCommon.channelStatus.unavailable.label', 'monitorCommon.channelStatus.unavailable.description'],
+    ['error', 'monitorCommon.channelStatus.unavailable.label', 'monitorCommon.channelStatus.unavailable.description'],
+  ] as const)('maps %s to the three-state channel status copy', (status, label, description) => {
+    const wrapper = mountCard(makeItem({ primary_status: status }))
+    expect(wrapper.text()).toContain(label)
+    if (description) expect(wrapper.text()).toContain(description)
+    wrapper.unmount()
+  })
+
+  it('does not present untested channels as unavailable, and pads empty history with 30 gray cells', () => {
+    const wrapper = mountCard(makeItem({ primary_status: '' as UserMonitorView['primary_status'] }))
+    expect(wrapper.find('[data-testid="channel-status-badge"]').exists()).toBe(false)
+    expect(wrapper.findAll('[data-record-status="empty"]')).toHaveLength(30)
+    wrapper.unmount()
+  })
+
+  it('shows only the newest 30 checks with the latest check at the right edge', () => {
+    const timeline = Array.from({ length: 32 }, (_, index) => ({
+      status: index === 0 ? 'error' as const : index > 29 ? 'degraded' as const : 'operational' as const,
+      latency_ms: null,
+      ping_latency_ms: null,
+      checked_at: new Date(Date.now() - index * 30_000).toISOString(),
+    }))
+    const wrapper = mountCard(makeItem({ timeline }))
+    const cells = wrapper.findAll('[data-record-status]')
+    expect(cells).toHaveLength(30)
+    expect(cells[0].attributes('data-record-status')).toBe('operational')
+    expect(cells.at(-1)?.attributes('data-record-status')).toBe('unavailable')
+    expect(cells.at(-1)?.attributes('title')).not.toContain('- ms')
+    wrapper.unmount()
+  })
+
   it('hides the quota block when the system switch is off even if data exists', () => {
     isQuotaVisible.mockReturnValue(false)
     const wrapper = mountCard(
