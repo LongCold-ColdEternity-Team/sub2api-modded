@@ -81,6 +81,11 @@ export default {
       notes: '备注',
       notesPlaceholder: '请输入备注',
       notesHint: '备注可选',
+      builtInSystemPrompt: {
+        label: '内置提示词',
+        hint: '启用后，将这段文字加在请求原有系统提示词前，中间留一个空行。',
+        placeholder: '输入这个账号的系统提示词'
+      },
       // Filter options
       allPlatforms: '全部平台',
       allTypes: '全部类型',

@@ -82,6 +82,11 @@ export default {
       notes: 'Notes',
       notesPlaceholder: 'Enter notes',
       notesHint: 'Notes are optional',
+      builtInSystemPrompt: {
+        label: 'Built-in system prompt',
+        hint: 'When enabled, this text goes before the request’s system prompt, separated by a blank line.',
+        placeholder: 'Enter a system prompt for this account'
+      },
       allPlatforms: 'All Platforms',
       allTypes: 'All Types',
       allStatus: 'All Status',

@@ -29,6 +29,7 @@ type openAIWSClientFrameConn struct {
 	// The relay observes upstream payloads, while clients must keep seeing the
 	// model identifier they supplied for the current turn.
 	restoreResponseModel func([]byte) []byte
+	restoreInstructions  func([]byte) []byte
 	restoreToolNames     func([]byte) []byte
 	// Upstream reports its own catalog ETag; clients compare it with the ETag
 	// of the manifest the gateway served them.
@@ -654,6 +655,9 @@ func (c *openAIWSClientFrameConn) WriteFrame(ctx context.Context, msgType coderw
 		if c.restoreResponseModel != nil {
 			payload = c.restoreResponseModel(payload)
 		}
+		if c.restoreInstructions != nil {
+			payload = c.restoreInstructions(payload)
+		}
 		if c.restoreToolNames != nil {
 			payload = c.restoreToolNames(payload)
 		}
@@ -809,6 +813,10 @@ func (s *OpenAIGatewayService) proxyResponsesWebSocketV2Passthrough(
 		return NewOpenAIWSClientCloseError(coderws.StatusPolicyViolation, blocked.Message, blocked)
 	}
 	firstClientMessage = updatedFirst
+	switch strings.TrimSpace(gjson.GetBytes(firstClientMessage, "type").String()) {
+	case "", "response.create":
+		firstClientMessage = account.ApplyBuiltInSystemPrompt(firstClientMessage, SystemPromptResponses)
+	}
 
 	// 在 policy filter 之后再提取 service_tier / reasoning_effort 用于
 	// usage 上报：filter 命中时 service_tier 已经从 firstClientMessage 中删除，
@@ -985,6 +993,7 @@ func (s *OpenAIGatewayService) proxyResponsesWebSocketV2Passthrough(
 			requestModel, upstreamModel := usageMeta.turnModels("")
 			return replaceOpenAIWSMessageModel(payload, upstreamModel, requestModel)
 		},
+		restoreInstructions: account.restoreBuiltInSystemPromptWSEcho,
 		restoreToolNames: func(payload []byte) []byte {
 			return restoreCodexToolNamesFromContext(c, payload)
 		},
@@ -1146,6 +1155,7 @@ func (s *OpenAIGatewayService) proxyResponsesWebSocketV2Passthrough(
 			//     覆盖（Store(nil)），因为 OpenAI 上游对该帧实际不传
 			//     service_tier 时按 default 处理，billing 应如实反映。
 			if policyErr == nil && blocked == nil && isResponseCreate {
+				out = account.ApplyBuiltInSystemPrompt(out, SystemPromptResponses)
 				usageMeta.updateFromResponseCreate(out, model, requestModelForThisFrame)
 				_, actualModel := usageMeta.turnModels(requestModelForThisFrame)
 				SetOpsUpstreamModel(c, actualModel)

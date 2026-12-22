@@ -770,6 +770,10 @@ func (h *GatewayHandler) GeminiV1BetaModels(c *gin.Context) {
 			requestCtx = service.WithAccountSwitchCount(requestCtx, fs.SwitchCount, h.metadataBridgeEnabled())
 		}
 		sessionGroupID := derefGroupID(apiKey.GroupID)
+		forwardBody := body
+		if action == "generateContent" || action == "streamGenerateContent" {
+			forwardBody = account.ApplyBuiltInSystemPrompt(body, service.SystemPromptGemini)
+		}
 		if account.Platform == service.PlatformAntigravity && account.Type != service.AccountTypeAPIKey {
 			result, err = h.antigravityGatewayService.ForwardGemini(
 				requestCtx,
@@ -778,12 +782,12 @@ func (h *GatewayHandler) GeminiV1BetaModels(c *gin.Context) {
 				modelName,
 				action,
 				stream,
-				body,
+				forwardBody,
 				hasBoundSession,
 				service.WithForwardGeminiSession(sessionGroupID, sessionKey),
 			)
 		} else {
-			result, err = h.geminiCompatService.ForwardNative(requestCtx, c, account, modelName, action, stream, body)
+			result, err = h.geminiCompatService.ForwardNative(requestCtx, c, account, modelName, action, stream, forwardBody)
 		}
 		if accountReleaseFunc != nil {
 			accountReleaseFunc()

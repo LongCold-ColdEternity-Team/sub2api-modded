@@ -244,6 +244,25 @@ describe('CreateAccountModal OpenAI long-context billing', () => {
     wrapper.unmount()
   })
 
+  it('saves the built-in system prompt on account creation', async () => {
+    const wrapper = mountModal()
+    await selectButtonByText(wrapper, 'OpenAI')
+    await selectButtonByText(wrapper, 'API Key')
+    await wrapper.get('[data-tour="account-form-name"]').setValue('Prompt account')
+    await wrapper.get('form input[type="password"]').setValue('synthetic-key')
+    const toggle = wrapper.get('[data-testid="built-in-system-prompt-toggle"]')
+    expect(toggle.attributes('aria-checked')).toBe('false')
+    await toggle.trigger('click')
+    await wrapper.get('[data-testid="built-in-system-prompt"]').setValue('111')
+    await wrapper.get('#create-account-form').trigger('submit.prevent')
+    await flushPromises()
+    expect(createAccountMock.mock.calls[0]?.[0]?.extra).toMatchObject({
+      built_in_system_prompt_enabled: true,
+      built_in_system_prompt: '111'
+    })
+    wrapper.unmount()
+  })
+
   it('creates an API key account with group sync only after opt-in', async () => {
     const wrapper = mountModal()
     await selectButtonByText(wrapper, 'OpenAI')

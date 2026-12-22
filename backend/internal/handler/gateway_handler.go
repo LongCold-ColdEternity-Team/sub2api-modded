@@ -522,6 +522,7 @@ func (h *GatewayHandler) Messages(c *gin.Context) {
 			}
 			// 记录 Forward 前已写入字节数，Forward 后若增加则说明 SSE 内容已发，禁止 failover
 			writerSizeBeforeForward := c.Writer.Size()
+			forwardBody := account.ApplyBuiltInSystemPrompt(body, service.SystemPromptAnthropic)
 			if account.Platform == service.PlatformAntigravity {
 				result, err = h.antigravityGatewayService.ForwardGemini(
 					requestCtx,
@@ -530,12 +531,12 @@ func (h *GatewayHandler) Messages(c *gin.Context) {
 					reqModel,
 					"generateContent",
 					reqStream,
-					body,
+					account.ApplyBuiltInSystemPrompt(body, service.SystemPromptGemini),
 					hasBoundSession,
 					service.WithForwardGeminiSession(derefGroupID(apiKey.GroupID), sessionKey),
 				)
 			} else {
-				result, err = h.geminiCompatService.Forward(requestCtx, c, account, body)
+				result, err = h.geminiCompatService.Forward(requestCtx, c, account, forwardBody)
 			}
 			if accountReleaseFunc != nil {
 				accountReleaseFunc()
@@ -1086,7 +1087,11 @@ func (h *GatewayHandler) Messages(c *gin.Context) {
 				h.errorResponse(c, http.StatusBadRequest, "invalid_request_error", "Failed to parse request body")
 				return
 			}
-			attemptBody := attemptParsedReq.Body.Bytes()
+			attemptBody := account.ApplyBuiltInSystemPrompt(attemptParsedReq.Body.Bytes(), service.SystemPromptAnthropic)
+			if err := attemptParsedReq.ReplaceBody(attemptBody); err != nil {
+				h.errorResponse(c, http.StatusBadRequest, "invalid_request_error", "Failed to parse request body")
+				return
+			}
 
 			// 转发请求 - 根据账号平台分流
 			c.Set("parsed_request", attemptParsedReq)
@@ -2589,6 +2594,11 @@ func (h *GatewayHandler) CountTokens(c *gin.Context) {
 		excludedAccountIDs[account.ID] = struct{}{}
 	}
 	setOpsSelectedAccount(c, account.ID, account.Platform)
+
+	if err := parsedReq.ReplaceBody(account.ApplyBuiltInSystemPrompt(parsedReq.Body.Bytes(), service.SystemPromptAnthropic)); err != nil {
+		h.errorResponse(c, http.StatusBadRequest, "invalid_request_error", "Failed to parse request body")
+		return
+	}
 
 	// 转发请求（不记录使用量）
 	if err := h.gatewayService.ForwardCountTokens(c.Request.Context(), c, account, parsedReq); err != nil {

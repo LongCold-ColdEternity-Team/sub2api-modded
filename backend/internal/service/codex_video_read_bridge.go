@@ -832,6 +832,7 @@ func (s *OpenAIGatewayService) forwardOpenAICodexVideoRead(
 	clearOpenAIResponsesNamespaceNames(c)
 	setCodexToolNameReverse(c, nil)
 	rememberOpenAIResponsesClientInstructions(c, body)
+	body = account.ApplyBuiltInSystemPrompt(body, SystemPromptResponses)
 
 	startTime := time.Now()
 	apiKey := getAPIKeyFromContext(c)

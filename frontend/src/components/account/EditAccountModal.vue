@@ -40,6 +40,11 @@
         <p class="input-hint">{{ t('admin.accounts.notesHint') }}</p>
       </div>
 
+      <AccountSystemPromptFields
+        v-model:enabled="builtInSystemPromptEnabled"
+        v-model:prompt="builtInSystemPrompt"
+      />
+
       <!-- API Key fields (only for apikey type) -->
       <div v-if="account.type === 'apikey'" class="space-y-4">
         <div v-if="!isCNApiKeyAccount || editApiProtocol !== 'adaptive'">
@@ -3624,6 +3629,7 @@ import {
   type OpenAIImageSizeTier
 } from '@/components/account/openaiImageSizeTiers'
 import Toggle from '@/components/common/Toggle.vue'
+import AccountSystemPromptFields from './AccountSystemPromptFields.vue'
 import Icon from '@/components/icons/Icon.vue'
 import ProxySelector from '@/components/common/ProxySelector.vue'
 import ProxyAdBanner from '@/components/common/ProxyAdBanner.vue'
@@ -3865,6 +3871,8 @@ interface TempUnschedRuleForm {
 
 // State
 const submitting = ref(false)
+const builtInSystemPromptEnabled = ref(false)
+const builtInSystemPrompt = ref('')
 const editBaseUrl = ref('https://api.anthropic.com')
 const editApiKey = ref('')
 
@@ -4942,6 +4950,10 @@ const syncFormFromAccount = (newAccount: Account | null) => {
   mixedChannelWarningAction.value = null
   form.name = newAccount.name
   form.notes = newAccount.notes || ''
+  builtInSystemPromptEnabled.value = newAccount.extra?.built_in_system_prompt_enabled === true
+  builtInSystemPrompt.value = typeof newAccount.extra?.built_in_system_prompt === 'string'
+    ? newAccount.extra.built_in_system_prompt
+    : ''
   form.proxy_id = newAccount.proxy_id
   form.concurrency = newAccount.concurrency
   form.load_factor = newAccount.load_factor ?? null
@@ -6898,6 +6910,18 @@ const handleSubmit = async () => {
       // Quota notify config
       writeQuotaNotifyToExtra(newExtra, 'update')
       updatePayload.extra = newExtra
+    }
+
+    const savedExtra = props.account.extra
+    if (
+      builtInSystemPromptEnabled.value !== (savedExtra?.built_in_system_prompt_enabled === true) ||
+      builtInSystemPrompt.value !== (savedExtra?.built_in_system_prompt ?? '')
+    ) {
+      updatePayload.extra = {
+        ...((updatePayload.extra as Record<string, unknown> | undefined) ?? savedExtra),
+        built_in_system_prompt_enabled: builtInSystemPromptEnabled.value,
+        built_in_system_prompt: builtInSystemPrompt.value
+      }
     }
 
     // 上游ID头名只在改动时写回 extra，避免用弹窗打开时的快照覆盖运行态键。

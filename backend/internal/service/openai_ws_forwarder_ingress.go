@@ -504,7 +504,7 @@ func (s *OpenAIGatewayService) ProxyResponsesWebSocketFromClient(
 				blocked,
 			)
 		}
-		normalized = policyApplied
+		normalized = account.ApplyBuiltInSystemPrompt(policyApplied, SystemPromptResponses)
 		ingressSessionOriginalModel = originalModel
 
 		return openAIWSClientPayload{
@@ -526,6 +526,7 @@ func (s *OpenAIGatewayService) ProxyResponsesWebSocketFromClient(
 		writeCtx, cancel := newOpenAIWSDownstreamWriteContext(ctx, hooks, s.openAIWSWriteTimeout())
 		defer cancel()
 		message = restoreCodexToolNamesFromContext(c, message)
+		message = account.restoreBuiltInSystemPromptWSEcho(message)
 		message = rewriteCodexResponseMetadataModelsETag(getOpenAIGroupIDFromContext(c), message)
 		return clientConn.Write(writeCtx, coderws.MessageText, message)
 	}
