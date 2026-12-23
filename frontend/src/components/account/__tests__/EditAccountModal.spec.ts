@@ -1121,12 +1121,13 @@ describe('EditAccountModal', () => {
 
   it('loads a saved system prompt and keeps its text when disabled', async () => {
     const account = buildAccount()
-    account.extra = { built_in_system_prompt_enabled: true, built_in_system_prompt: '111' }
+    const prompt = '\n  first paragraph\n\nsecond paragraph\n\n'
+    account.extra = { built_in_system_prompt_enabled: true, built_in_system_prompt: prompt }
     updateAccountMock.mockReset().mockResolvedValue(account)
     checkMixedChannelRiskMock.mockReset().mockResolvedValue({ has_risk: false })
 
     const wrapper = mountModal(account)
-    expect(wrapper.get<HTMLTextAreaElement>('[data-testid="built-in-system-prompt"]').element.value).toBe('111')
+    expect(wrapper.get<HTMLTextAreaElement>('[data-testid="built-in-system-prompt"]').element.value).toBe(prompt)
     await wrapper.get('[data-testid="built-in-system-prompt-toggle"]').trigger('click')
     expect(wrapper.find('[data-testid="built-in-system-prompt"]').exists()).toBe(false)
     await wrapper.get('#edit-account-form').trigger('submit.prevent')
@@ -1134,7 +1135,7 @@ describe('EditAccountModal', () => {
     expect(updateAccountMock).toHaveBeenCalledTimes(1)
     expect(updateAccountMock.mock.calls[0]?.[1]?.extra).toMatchObject({
       built_in_system_prompt_enabled: false,
-      built_in_system_prompt: '111'
+      built_in_system_prompt: prompt
     })
     wrapper.unmount()
   })

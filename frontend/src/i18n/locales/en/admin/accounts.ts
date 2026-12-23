@@ -84,7 +84,7 @@ export default {
       notesHint: 'Notes are optional',
       builtInSystemPrompt: {
         label: 'Built-in system prompt',
-        hint: 'When enabled, this text goes before the request’s system prompt, separated by a blank line.',
+        hint: 'Preserves all line breaks and blank lines in this text. A blank line is added automatically between it and the request’s system prompt.',
         placeholder: 'Enter a system prompt for this account'
       },
       allPlatforms: 'All Platforms',

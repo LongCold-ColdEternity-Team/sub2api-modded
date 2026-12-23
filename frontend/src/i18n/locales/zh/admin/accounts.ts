@@ -83,7 +83,7 @@ export default {
       notesHint: '备注可选',
       builtInSystemPrompt: {
         label: '内置提示词',
-        hint: '启用后，将这段文字加在请求原有系统提示词前，中间留一个空行。',
+        hint: '完整保留所填内容的换行和空行。发送时，在内置提示词与请求原有系统提示词之间自动加入一个空行。',
         placeholder: '输入这个账号的系统提示词'
       },
       // Filter options

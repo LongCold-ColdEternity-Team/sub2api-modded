@@ -68,7 +68,10 @@ func (a *Account) builtInSystemPrompt() string {
 		return ""
 	}
 	prompt, _ := a.Extra[AccountExtraBuiltInSystemPrompt].(string)
-	return strings.TrimSpace(prompt)
+	if strings.TrimSpace(prompt) == "" {
+		return ""
+	}
+	return prompt
 }
 
 func prependResponsesSystemPrompt(body []byte, prompt string) []byte {
@@ -138,7 +141,9 @@ func prependSystemPromptContent(body []byte, path, blockType, prompt string) []b
 
 func setSystemPromptText(body []byte, path, prompt, original string) []byte {
 	if strings.TrimSpace(original) != "" {
-		prompt += "\n\n" + strings.TrimLeft(original, "\r\n")
+		// The separator is additional formatting; both prompt strings keep
+		// their own line breaks, indentation, and paragraph spacing.
+		prompt += "\n\n" + original
 	}
 	next, _ := setJSONValueBytes(body, path, prompt)
 	return next

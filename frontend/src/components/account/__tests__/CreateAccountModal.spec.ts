@@ -253,12 +253,13 @@ describe('CreateAccountModal OpenAI long-context billing', () => {
     const toggle = wrapper.get('[data-testid="built-in-system-prompt-toggle"]')
     expect(toggle.attributes('aria-checked')).toBe('false')
     await toggle.trigger('click')
-    await wrapper.get('[data-testid="built-in-system-prompt"]').setValue('111')
+    const prompt = '\n  first paragraph\n\nsecond paragraph\n\n'
+    await wrapper.get('[data-testid="built-in-system-prompt"]').setValue(prompt)
     await wrapper.get('#create-account-form').trigger('submit.prevent')
     await flushPromises()
     expect(createAccountMock.mock.calls[0]?.[0]?.extra).toMatchObject({
       built_in_system_prompt_enabled: true,
-      built_in_system_prompt: '111'
+      built_in_system_prompt: prompt
     })
     wrapper.unmount()
   })

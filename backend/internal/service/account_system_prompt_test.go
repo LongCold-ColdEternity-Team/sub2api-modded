@@ -1,6 +1,7 @@
 package service
 
 import (
+	"encoding/json"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -109,4 +110,99 @@ func TestAccountBuiltInSystemPromptWSEcho(t *testing.T) {
 	event := []byte(`{"response":{"instructions":"111\n\n222"},"type":"response.completed"}`)
 	require.JSONEq(t, `{"response":{"instructions":"222"},"type":"response.completed"}`,
 		string(account.restoreBuiltInSystemPromptWSEcho(event)))
+}
+
+func TestAccountBuiltInSystemPromptPreservesWhitespace(t *testing.T) {
+	for _, text := range []string{
+		"first paragraph\n\nsecond paragraph\n\n\nlast paragraph",
+		"\n\n  first paragraph\n\n    indented paragraph\n\n",
+		"\r\nfirst paragraph\r\n\r\nsecond paragraph\r\n",
+	} {
+		account := &Account{Extra: map[string]any{
+			AccountExtraBuiltInSystemPromptEnabled: true,
+			AccountExtraBuiltInSystemPrompt:        text,
+		}}
+		for _, tc := range []struct {
+			name     string
+			protocol SystemPromptProtocol
+			body     map[string]any
+			path     string
+		}{
+			{"anthropic string", SystemPromptAnthropic, map[string]any{}, "system"},
+			{"anthropic blocks", SystemPromptAnthropic, map[string]any{
+				"system": []any{map[string]any{"type": "text", "cache_control": map[string]any{"type": "ephemeral"}}},
+			}, "system.0.text"},
+			{"chat", SystemPromptChatCompletions, map[string]any{
+				"messages": []any{map[string]any{"role": "developer"}},
+			}, "messages.0.content"},
+			{"responses", SystemPromptResponses, map[string]any{}, "instructions"},
+			{"gemini", SystemPromptGemini, map[string]any{
+				"systemInstruction": map[string]any{"parts": []any{map[string]any{}}},
+			}, "systemInstruction.parts.0.text"},
+			{"gemini interactions", SystemPromptGeminiInteractions, map[string]any{}, "system_instruction"},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				for _, original := range []string{"", "222", "\n\n  user paragraph\n\nlast paragraph\n"} {
+					encoded, err := json.Marshal(tc.body)
+					require.NoError(t, err)
+					body, ok := setJSONValueBytes(encoded, tc.path, original)
+					require.True(t, ok)
+					snapshot := string(body)
+
+					got := account.ApplyBuiltInSystemPrompt(body, tc.protocol)
+					want := text
+					if original != "" {
+						want += "\n\n" + original
+					}
+					require.Equal(t, want, gjson.GetBytes(got, tc.path).String())
+					require.Equal(t, snapshot, string(body), "request input must remain reusable for failover")
+					require.Equal(t, text, account.Extra[AccountExtraBuiltInSystemPrompt])
+				}
+			})
+		}
+	}
+}
+
+func TestAccountBuiltInSystemPromptMultilineForward(t *testing.T) {
+	const prompt = "\n  first paragraph\n\nsecond paragraph\n\n"
+	for _, passthrough := range []bool{false, true} {
+		for _, stream := range []bool{false, true} {
+			for _, original := range []string{"", "\n222\n\n333\n"} {
+				account := instructionsEchoOAuthAccount(passthrough)
+				if account.Extra == nil {
+					account.Extra = make(map[string]any)
+				}
+				account.Extra[AccountExtraBuiltInSystemPromptEnabled] = true
+				account.Extra[AccountExtraBuiltInSystemPrompt] = prompt
+				request := map[string]any{
+					"model": "gpt-5.3-codex", "stream": stream, "input": "user message",
+				}
+				want := prompt
+				if original != "" {
+					request["instructions"] = original
+					want += "\n\n" + original
+				}
+				body, err := json.Marshal(request)
+				require.NoError(t, err)
+				echo, err := json.Marshal(want)
+				require.NoError(t, err)
+				upstream := instructionsEchoUpstream(string(echo))
+				result, response, err := instructionsEchoForward(t, account, upstream, string(body))
+				require.NoError(t, err)
+				require.NotNil(t, result)
+				require.Equal(t, want, gjson.GetBytes(upstream.lastBody, "instructions").String())
+				var returned gjson.Result
+				if stream {
+					returned = sseResponseInstructions(t, response.Body.String(), "response.completed")
+				} else {
+					returned = gjson.GetBytes(response.Body.Bytes(), "instructions")
+				}
+				if original == "" {
+					require.Equal(t, gjson.Null, returned.Type)
+				} else {
+					require.Equal(t, original, returned.String())
+				}
+			}
+		}
+	}
 }
